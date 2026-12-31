@@ -15,7 +15,7 @@
     canonicalOrigin: 'https://jmguerrero95.github.io',
     canonicalPath: '/creativStudio/',
     // Paste your real IDs in Phase 2:
-    ga4MeasurementId: '',   // Format: 'G-XXXXXXXXXX'
+    ga4MeasurementId: 'G-SLSPZ5LK05',   // Format: 'G-XXXXXXXXXX'
     clarityProjectId: '',   // Format: 'abcdefghij'
     allowLocalTracking: false,
   };
