@@ -480,17 +480,282 @@
   });
 
   /* ------------------------------------------------------------------------
-     8. NoctuaFlow Real Module Screenshot Switcher
+     8. NoctuaFlow Full-Bleed Dynamic Carousel & Lightbox
      ------------------------------------------------------------------------ */
-  const nTabs = Array.from(document.querySelectorAll('[data-module]'));
-  const nPanels = Array.from(document.querySelectorAll('[data-module-panel]'));
-  const nShots = Array.from(document.querySelectorAll('[data-module-shot]'));
-  nTabs.forEach((tab) => tab.addEventListener('click', () => {
-    const key = tab.dataset.module;
-    nTabs.forEach((t) => { const a = t === tab; t.classList.toggle('is-active', a); t.setAttribute('aria-pressed', String(a)); });
-    nPanels.forEach((p) => { p.hidden = p.dataset.modulePanel !== key; });
-    nShots.forEach((s) => s.classList.toggle('is-active', s.dataset.moduleShot === key));
-  }));
+  const NOCTUA_SLIDES = [
+    {
+      src: 'assets/img/projects/noctuaflow-dashboard.webp',
+      alt: 'Captura real del Panel del Dueño en NoctuaFlow con ventas netas, utilidad bruta y top productos',
+      indexLabel: '01 / 07 · Panel del Dueño',
+      title: 'Control financiero en vivo',
+      desc: 'Ventas netas, utilidad bruta, costo COGS y curva horaria del turno en una sola vista.',
+      isMobile: false,
+    },
+    {
+      src: 'assets/img/projects/noctuaflow-mob-tables.webp',
+      alt: 'Captura móvil real de Salón y Barra en NoctuaFlow desde el celular del mesero',
+      indexLabel: '02 / 07 · App Mesero',
+      title: 'Salón desde el celular',
+      desc: 'Zonas, mesas libres u ocupadas y cuentas abiertas sin depender de un computador fijo.',
+      isMobile: true,
+    },
+    {
+      src: 'assets/img/projects/noctuaflow-mesas.webp',
+      alt: 'Captura real del módulo de Salón y Barra en NoctuaFlow con mesas por zona y cuentas abiertas',
+      indexLabel: '03 / 07 · Salón y Barra',
+      title: 'Mesas, zonas y plano 2D',
+      desc: 'Gestión de Salón Principal, Barra y VIP con unión de cuentas y botón de Barra Rápida.',
+      isMobile: false,
+    },
+    {
+      src: 'assets/img/projects/noctuaflow-taquilla.webp',
+      alt: 'Captura real de Taquilla Express y Cover Consumible QR en NoctuaFlow',
+      indexLabel: '04 / 07 · Taquilla Express',
+      title: 'Cover consumible con QR',
+      desc: 'Emisión de pases únicos con PDF instantáneo, control de aforo y promotores RRPP.',
+      isMobile: false,
+    },
+    {
+      src: 'assets/img/projects/noctuaflow-mob-order.webp',
+      alt: 'Captura móvil real de Barra Rápida y toma de comandas en NoctuaFlow',
+      indexLabel: '05 / 07 · Barra Rápida',
+      title: 'Comandas al instante',
+      desc: 'Toma de pedidos táctil por categoría con stock visible, pre-cuenta y cobro directo.',
+      isMobile: true,
+    },
+    {
+      src: 'assets/img/projects/noctuaflow-reportes.webp',
+      alt: 'Captura real del módulo de Reportes y Rentabilidad en NoctuaFlow con margen bruto y recaudo por método',
+      indexLabel: '06 / 07 · Reportes',
+      title: 'Rentabilidad y recaudo real',
+      desc: 'Margen bruto porcentual, cierre por Efectivo, Nequi o datáfono y ventas por categoría.',
+      isMobile: false,
+    },
+    {
+      src: 'assets/img/projects/noctuaflow-admin.webp',
+      alt: 'Captura real de la consola Multi-Sede y Franquicias de NoctuaFlow',
+      indexLabel: '07 / 07 · Multi-Sede',
+      title: 'Consola de locales y franquicias',
+      desc: 'Administración central de sedes, planes, módulos activos y credenciales en todo el país.',
+      isMobile: false,
+    },
+  ];
+
+  const nfTrack = document.getElementById('nf-carousel-track');
+  const nfSection = document.getElementById('software');
+  const nfCounter = document.getElementById('nf-counter');
+  const nfProgress = document.getElementById('nf-progress-fill');
+  const nfPrevBtn = document.getElementById('nf-prev');
+  const nfNextBtn = document.getElementById('nf-next');
+  const nfSlides = nfTrack ? Array.from(nfTrack.querySelectorAll('.nf-slide')) : [];
+
+  const nfLb = document.getElementById('nf-lightbox');
+  const nfLbImg = document.getElementById('nf-lb-img');
+  const nfLbFig = document.getElementById('nf-lb-figure');
+  const nfLbIndex = document.getElementById('nf-lb-index');
+  const nfLbTitle = document.getElementById('nf-lb-title');
+  const nfLbDesc = document.getElementById('nf-lb-desc');
+  const nfLbClose = document.getElementById('nf-lb-close');
+  const nfLbPrev = document.getElementById('nf-lb-prev');
+  const nfLbNext = document.getElementById('nf-lb-next');
+
+  let nfActiveIdx = 0;
+  let nfScrollRaf = null;
+  let nfUserTookControl = false;
+  let nfIsHovered = false;
+  let nfIsDragging = false;
+  let nfInView = false;
+  let nfDragDist = 0;
+  let nfAutoTimer = null;
+  let nfLbIdx = 0;
+  let nfLbPrevFocus = null;
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function nfLeadPad() {
+    if (!nfTrack) return 0;
+    return parseFloat(getComputedStyle(nfTrack).paddingLeft) || 0;
+  }
+
+  function updateNfHud() {
+    nfScrollRaf = null;
+    if (!nfTrack || !nfSlides.length) return;
+    const maxScroll = Math.max(1, nfTrack.scrollWidth - nfTrack.clientWidth);
+    const ratio = Math.min(1, Math.max(0, nfTrack.scrollLeft / maxScroll));
+    const minBar = 100 / nfSlides.length;
+    if (nfProgress) nfProgress.style.width = `${(minBar + (100 - minBar) * ratio).toFixed(2)}%`;
+
+    const lead = nfTrack.scrollLeft + nfLeadPad();
+    let best = 0;
+    let bestDist = Infinity;
+    nfSlides.forEach((s, i) => {
+      const dist = Math.abs(s.offsetLeft - lead);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i;
+      }
+    });
+    if (nfTrack.scrollLeft >= maxScroll - 8) best = nfSlides.length - 1;
+    nfActiveIdx = best;
+    if (nfCounter) nfCounter.textContent = `${pad2(best + 1)} / ${pad2(nfSlides.length)}`;
+  }
+
+  function scrollToNfSlide(idx) {
+    if (!nfTrack || !nfSlides.length) return;
+    const total = nfSlides.length;
+    const target = ((idx % total) + total) % total;
+    const slide = nfSlides[target];
+    const maxScroll = Math.max(0, nfTrack.scrollWidth - nfTrack.clientWidth);
+    const dest = target === total - 1
+      ? maxScroll
+      : Math.min(maxScroll, Math.max(0, slide.offsetLeft - nfLeadPad()));
+    nfTrack.scrollTo({ left: dest, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    nfActiveIdx = target;
+    if (nfCounter) nfCounter.textContent = `${pad2(target + 1)} / ${pad2(total)}`;
+  }
+
+  function stopNfAuto() {
+    if (nfAutoTimer) {
+      clearInterval(nfAutoTimer);
+      nfAutoTimer = null;
+    }
+  }
+
+  function takeNfControl() {
+    nfUserTookControl = true;
+    stopNfAuto();
+  }
+
+  function maybeStartNfAuto() {
+    if (prefersReducedMotion || nfUserTookControl || !nfInView || nfIsHovered || nfIsDragging || (nfLb && !nfLb.hidden)) {
+      return;
+    }
+    if (nfAutoTimer) return;
+    nfAutoTimer = setInterval(() => {
+      if (document.hidden || nfUserTookControl || !nfInView || nfIsHovered || nfIsDragging || (nfLb && !nfLb.hidden)) return;
+      scrollToNfSlide(nfActiveIdx + 1);
+    }, 5500);
+  }
+
+  if (nfTrack) {
+    nfTrack.addEventListener('scroll', () => {
+      if (!nfScrollRaf) nfScrollRaf = requestAnimationFrame(updateNfHud);
+    }, { passive: true });
+
+    nfTrack.addEventListener('pointerenter', () => { nfIsHovered = true; stopNfAuto(); });
+    nfTrack.addEventListener('pointerleave', () => { nfIsHovered = false; maybeStartNfAuto(); });
+    nfTrack.addEventListener('touchstart', takeNfControl, { passive: true });
+    nfTrack.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) > 4) takeNfControl();
+    }, { passive: true });
+
+    nfTrack.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); takeNfControl(); scrollToNfSlide(nfActiveIdx + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); takeNfControl(); scrollToNfSlide(nfActiveIdx - 1); }
+    });
+
+    if (isFinePointer) {
+      let startX = 0;
+      let startScroll = 0;
+      let pointerActive = false;
+
+      nfTrack.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        pointerActive = true;
+        nfDragDist = 0;
+        startX = e.clientX;
+        startScroll = nfTrack.scrollLeft;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!pointerActive) return;
+        const dx = e.clientX - startX;
+        nfDragDist = Math.max(nfDragDist, Math.abs(dx));
+        if (nfDragDist > 6 && !nfIsDragging) {
+          nfIsDragging = true;
+          nfTrack.classList.add('is-dragging');
+          takeNfControl();
+        }
+        if (nfIsDragging) {
+          nfTrack.scrollLeft = startScroll - dx;
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!pointerActive) return;
+        pointerActive = false;
+        if (nfIsDragging) {
+          nfIsDragging = false;
+          nfTrack.classList.remove('is-dragging');
+        }
+      });
+    }
+
+    nfPrevBtn?.addEventListener('click', () => { takeNfControl(); scrollToNfSlide(nfActiveIdx - 1); });
+    nfNextBtn?.addEventListener('click', () => { takeNfControl(); scrollToNfSlide(nfActiveIdx + 1); });
+
+    if (nfSection && 'IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        nfInView = entries[0].isIntersecting;
+        if (nfInView) maybeStartNfAuto();
+        else stopNfAuto();
+      }, { threshold: 0.25 }).observe(nfSection);
+    }
+
+    window.addEventListener('resize', updateNfHud, { passive: true });
+    updateNfHud();
+  }
+
+  function renderNfLightbox(idx) {
+    const total = NOCTUA_SLIDES.length;
+    nfLbIdx = ((idx % total) + total) % total;
+    const item = NOCTUA_SLIDES[nfLbIdx];
+    if (!item || !nfLbImg) return;
+    nfLbImg.src = item.src;
+    nfLbImg.alt = item.alt;
+    nfLbFig?.classList.toggle('is-mobile', item.isMobile);
+    if (nfLbIndex) nfLbIndex.textContent = item.indexLabel;
+    if (nfLbTitle) nfLbTitle.textContent = item.title;
+    if (nfLbDesc) nfLbDesc.textContent = item.desc;
+  }
+
+  function openNfLightbox(idx, trigger) {
+    if (!nfLb) return;
+    takeNfControl();
+    nfLbPrevFocus = trigger || document.activeElement;
+    renderNfLightbox(idx);
+    nfLb.hidden = false;
+    document.body.classList.add('lock-scroll');
+    setTimeout(() => nfLbClose?.focus(), 40);
+  }
+
+  function closeNfLightbox() {
+    if (!nfLb || nfLb.hidden) return;
+    nfLb.hidden = true;
+    document.body.classList.remove('lock-scroll');
+    const prev = nfLbPrevFocus;
+    nfLbPrevFocus = null;
+    if (prev?.focus) prev.focus();
+  }
+
+  document.querySelectorAll('[data-nf-open]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      if (nfDragDist > 8) {
+        e.preventDefault();
+        nfDragDist = 0;
+        return;
+      }
+      openNfLightbox(Number(btn.dataset.nfOpen), btn);
+    });
+  });
+
+  document.querySelectorAll('[data-nf-close]').forEach((el) => {
+    el.addEventListener('click', closeNfLightbox);
+  });
+  nfLbPrev?.addEventListener('click', () => renderNfLightbox(nfLbIdx - 1));
+  nfLbNext?.addEventListener('click', () => renderNfLightbox(nfLbIdx + 1));
 
   /* ------------------------------------------------------------------------
      9. Configurator Engine (NO PUBLIC PRICES)
@@ -704,6 +969,12 @@
   }
 
   document.addEventListener('keydown', (e) => {
+    if (nfLb && !nfLb.hidden) {
+      if (e.key === 'Escape') { closeNfLightbox(); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); renderNfLightbox(nfLbIdx + 1); return; }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); renderNfLightbox(nfLbIdx - 1); return; }
+      if (e.key === 'Tab') { trapFocus(nfLb, e); return; }
+    }
     if (e.key === 'Escape') {
       if (activeDialog) closeDialog(true);
       else if (mobileMenu?.classList.contains('is-open')) setMobileMenu(false);
