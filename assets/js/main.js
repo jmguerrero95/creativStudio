@@ -23,22 +23,34 @@
   /* ------------------------------------------------------------------------
      2. Below-the-Fold Reveal & Active Nav Scroll-Spy
      ------------------------------------------------------------------------ */
-  const reveals = document.querySelectorAll('.reveal');
+  const reveals = Array.from(document.querySelectorAll('.reveal'));
   if (prefersReducedMotion || !('IntersectionObserver' in window)) {
     reveals.forEach((el) => el.classList.add('is-visible'));
   } else {
     const io = new IntersectionObserver(
       (entries, observer) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
             entry.target.classList.add('is-visible');
             observer.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.05, rootMargin: '0px 0px -40px 0px' }
     );
     reveals.forEach((el) => io.observe(el));
+
+    // Also reveal any element skipped during very fast scroll or anchor jumps
+    const revealPassed = () => {
+      reveals.forEach((el) => {
+        if (!el.classList.contains('is-visible') && el.getBoundingClientRect().top < window.innerHeight + 40) {
+          el.classList.add('is-visible');
+          io.unobserve(el);
+        }
+      });
+    };
+    window.addEventListener('scroll', revealPassed, { passive: true });
+    revealPassed();
   }
 
   const navLinks = Array.from(document.querySelectorAll('.site-nav a[href^="#"]'));
@@ -463,7 +475,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     8. NoctuaFlow Module Switcher & Work Filter
+     8. NoctuaFlow Module Switcher
      ------------------------------------------------------------------------ */
   const nTabs = Array.from(document.querySelectorAll('[data-module]'));
   const nPanels = Array.from(document.querySelectorAll('[data-module-panel]'));
@@ -471,18 +483,6 @@
     const key = tab.dataset.module;
     nTabs.forEach((t) => { const a = t === tab; t.classList.toggle('is-active', a); t.setAttribute('aria-pressed', String(a)); });
     nPanels.forEach((p) => { p.hidden = p.dataset.modulePanel !== key; });
-  }));
-
-  const fTabs = Array.from(document.querySelectorAll('[data-filter]'));
-  const pTiles = Array.from(document.querySelectorAll('.project-tile'));
-  fTabs.forEach((tab) => tab.addEventListener('click', () => {
-    const filter = tab.dataset.filter;
-    fTabs.forEach((t) => { const a = t === tab; t.classList.toggle('is-active', a); t.setAttribute('aria-pressed', String(a)); });
-    if (filter === 'software') {
-      document.getElementById('software')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-    } else {
-      pTiles.forEach((tile) => { tile.classList.remove('is-hidden'); tile.classList.add('is-visible'); });
-    }
   }));
 
   /* ------------------------------------------------------------------------
@@ -666,6 +666,7 @@
     document.getElementById('drawer-sector').textContent = c.sector;
     const imgD = document.getElementById('drawer-img-desktop'); imgD.src = c.dImg; imgD.alt = c.dAlt;
     const imgM = document.getElementById('drawer-img-mobile'); imgM.src = c.mImg; imgM.alt = c.mAlt;
+    const preloadMobile = new Image(); preloadMobile.src = c.mImg;
     document.getElementById('drawer-mobile-copy').textContent = c.mCopy;
     document.getElementById('drawer-challenge').textContent = c.challenge;
     document.getElementById('drawer-features').innerHTML = c.features.map((f) => `<li>${f}</li>`).join('');
