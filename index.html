@@ -998,6 +998,7 @@
               <h3><span>02</span> Tipo de proyecto</h3>
               <div class="option-rows" role="group" aria-label="Selecciona el tipo de proyecto">
                 <button class="option-row" type="button" data-type="landing" data-label="Landing de alto impacto" data-min="5" data-max="7" aria-pressed="false">
+                  <span class="option-radio" aria-hidden="true"></span>
                   <span class="option-row-text">
                     <strong>Landing de alto impacto</strong>
                     <span>Página única enfocada en campañas o lanzamientos.</span>
@@ -1005,6 +1006,7 @@
                   <span class="option-row-time">5 a 7 días hábiles</span>
                 </button>
                 <button class="option-row is-selected" type="button" data-type="interactiva" data-label="Web interactiva (reservas, calculadoras, flujos)" data-min="10" data-max="15" aria-pressed="true">
+                  <span class="option-radio" aria-hidden="true"></span>
                   <span class="option-row-text">
                     <strong>Web interactiva</strong>
                     <span>Reservas, calculadoras, filtros o flujos a medida.</span>
@@ -1012,6 +1014,7 @@
                   <span class="option-row-time">10 a 15 días hábiles</span>
                 </button>
                 <button class="option-row" type="button" data-type="multipagina" data-label="Sitio multipágina completo" data-min="15" data-max="20" aria-pressed="false">
+                  <span class="option-radio" aria-hidden="true"></span>
                   <span class="option-row-text">
                     <strong>Sitio multipágina completo</strong>
                     <span>Arquitectura amplia con varias páginas SEO.</span>
@@ -1019,6 +1022,7 @@
                   <span class="option-row-time">15 a 20 días hábiles</span>
                 </button>
                 <button class="option-row" type="button" data-type="software" data-label="Software / sistema a medida" data-min="20" data-max="40" aria-pressed="false">
+                  <span class="option-radio" aria-hidden="true"></span>
                   <span class="option-row-text">
                     <strong>Software / sistema a medida</strong>
                     <span>Paneles internos, POS y herramientas operativas.</span>
@@ -1054,13 +1058,13 @@
                 <button class="option-check" type="button" data-extra="Dominio y despliegue completo" data-days="0" aria-pressed="false">
                   <span class="check-box" aria-hidden="true"></span>
                   <span class="check-label">Dominio y despliegue completo</span>
-                  <span class="check-days">+0 días (en paralelo)</span>
+                  <span class="check-days">En paralelo</span>
                 </button>
               </div>
             </div>
           </div>
 
-          <aside class="config-summary" aria-label="Resumen estimado del proyecto">
+          <aside class="config-summary" id="cfg-summary" aria-label="Resumen estimado del proyecto">
             <span class="summary-kicker">Resumen de alcance</span>
             <div class="summary-estimate">
               <span class="summary-label">Plazo máximo estimado</span>
@@ -1093,6 +1097,14 @@
             </a>
           </aside>
         </div>
+      </div>
+
+      <div class="cfg-mobile-bar" id="cfg-mobile-bar" aria-hidden="true">
+        <div class="cfg-mobile-bar-meta">
+          <span>Plazo máximo</span>
+          <strong id="cfg-mobile-estimate">10 a 15 días hábiles</strong>
+        </div>
+        <a class="cfg-mobile-bar-btn" href="#cfg-summary">Ver resumen ↓</a>
       </div>
     </section>
 

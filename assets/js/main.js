@@ -1154,11 +1154,16 @@
   const extraBtns = Array.from(document.querySelectorAll('[data-extra]'));
   const bizInput = document.getElementById('cfg-business-name');
   const estEl = document.getElementById('cfg-estimate');
+  const mobEstEl = document.getElementById('cfg-mobile-estimate');
+  const mobBar = document.getElementById('cfg-mobile-bar');
+  const cfgSection = document.getElementById('cotizador');
+  const cfgSummary = document.getElementById('cfg-summary');
   const estSub = document.getElementById('cfg-estimate-sub');
   const sumSec = document.getElementById('cfg-summary-sector');
   const sumType = document.getElementById('cfg-summary-type');
   const sumExt = document.getElementById('cfg-summary-extras');
   const waBtn = document.getElementById('cfg-whatsapp-btn');
+  let mobPulseTimer = null;
 
   function formatRange(minD, maxD) {
     if (maxD > 20) {
@@ -1176,6 +1181,14 @@
     const biz = bizInput ? bizInput.value.trim() : '';
 
     if (estEl) estEl.textContent = range;
+    if (mobEstEl && mobEstEl.textContent !== range) {
+      mobEstEl.textContent = range;
+      if (mobBar?.classList.contains('is-visible')) {
+        mobEstEl.classList.add('is-pulsed');
+        clearTimeout(mobPulseTimer);
+        mobPulseTimer = setTimeout(() => mobEstEl.classList.remove('is-pulsed'), 420);
+      }
+    }
     if (estSub) estSub.hidden = cfg.typeKey !== 'software';
     if (sumSec) sumSec.textContent = cfg.sector;
     if (sumType) sumType.textContent = cfg.typeLabel;
@@ -1230,6 +1243,25 @@
     });
   });
   renderCfg();
+
+  if (mobBar && cfgSection && cfgSummary && 'IntersectionObserver' in window) {
+    let cfgInView = false;
+    let sumInView = false;
+    const syncMobBar = () => {
+      const show = window.innerWidth < 1024 && cfgInView && !sumInView;
+      mobBar.classList.toggle('is-visible', show);
+      mobBar.setAttribute('aria-hidden', String(!show));
+    };
+    new IntersectionObserver((entries) => {
+      cfgInView = entries[0].isIntersecting;
+      syncMobBar();
+    }, { threshold: 0.05 }).observe(cfgSection);
+    new IntersectionObserver((entries) => {
+      sumInView = entries[0].isIntersecting;
+      syncMobBar();
+    }, { threshold: 0.15 }).observe(cfgSummary);
+    window.addEventListener('resize', syncMobBar, { passive: true });
+  }
 
   /* ------------------------------------------------------------------------
      10. Case Study Drawer & Legal Modals (z-index: 9999)
