@@ -10,41 +10,18 @@
   const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ------------------------------------------------------------------------
-     1. Live Colombia Clock (America/Bogota)
+     1. Footer Year
      ------------------------------------------------------------------------ */
-  const liveClockEl = document.getElementById('live-clock');
-  const mobileClockEl = document.getElementById('mobile-clock');
   const footerYearEl = document.getElementById('footer-year');
-
-  function updateClock() {
-    try {
-      const now = new Date();
-      const formatted = new Intl.DateTimeFormat('es-CO', {
-        timeZone: 'America/Bogota',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      }).format(now);
-      const label = `CO · ${formatted}`;
-      if (liveClockEl) liveClockEl.textContent = label;
-      if (mobileClockEl) mobileClockEl.textContent = label;
-    } catch {
-      if (liveClockEl) liveClockEl.textContent = 'CO · GMT-5';
-    }
-  }
-
-  updateClock();
-  setInterval(updateClock, 30000);
   if (footerYearEl) {
     footerYearEl.textContent = String(new Date().getFullYear());
   }
 
   /* ------------------------------------------------------------------------
-     2. Header scroll state & Top reading progress bar
+     2. Header Scroll State & Top Reading Progress Bar
      ------------------------------------------------------------------------ */
   const header = document.getElementById('site-header');
   const progressBar = document.getElementById('scroll-progress');
-  const parallaxFrames = Array.from(document.querySelectorAll('[data-parallax]'));
   let tickingScroll = false;
 
   function onScrollUpdate() {
@@ -52,25 +29,11 @@
     if (header) {
       header.classList.toggle('is-scrolled', scrollY > 32);
     }
-
     if (progressBar) {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
       progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
-
-    if (!prefersReducedMotion && parallaxFrames.length && window.innerWidth >= 768) {
-      const vh = window.innerHeight;
-      parallaxFrames.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.bottom < -120 || rect.top > vh + 120) return;
-        const speed = Number(el.dataset.parallax) || 20;
-        const progress = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
-        const offset = Math.max(-speed, Math.min(speed, progress * speed));
-        el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
-      });
-    }
-
     tickingScroll = false;
   }
 
@@ -102,12 +65,11 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
     );
     revealItems.forEach((el) => io.observe(el));
   }
 
-  // Active nav link scroll-spy
   const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
   if (navLinks.length && 'IntersectionObserver' in window) {
     const sectionMap = navLinks
@@ -134,7 +96,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Hero Interactive Canvas (Organic Obsidian + Amber Light Mesh)
+     4. Hero Interactive Canvas (Subtle Reactive Obsidian + Amber Mesh)
      ------------------------------------------------------------------------ */
   const canvas = document.getElementById('hero-canvas');
   if (canvas && canvas.getContext && !prefersReducedMotion) {
@@ -147,16 +109,17 @@
     let isHeroVisible = true;
     let time = 0;
 
-    const pointer = { x: 0.68, y: 0.34, tx: 0.68, ty: 0.34 };
+    const pointer = { x: 0.72, y: 0.32, tx: 0.72, ty: 0.32 };
     const isMobile = () => window.innerWidth < 768;
 
     const blobs = [
-      { rx: 0.72, ry: 0.28, r: 0.42, speed: 0.42, phase: 0, color: 'rgba(245, 158, 11, 0.14)' },
-      { rx: 0.24, ry: 0.72, r: 0.46, speed: 0.31, phase: 2.1, color: 'rgba(245, 158, 11, 0.06)' },
-      { rx: 0.56, ry: 0.58, r: 0.5, speed: 0.26, phase: 4.3, color: 'rgba(35, 42, 62, 0.55)' },
+      { rx: 0.74, ry: 0.28, r: 0.42, speed: 0.38, phase: 0, color: 'rgba(245, 158, 11, 0.12)' },
+      { rx: 0.22, ry: 0.74, r: 0.44, speed: 0.28, phase: 2.2, color: 'rgba(245, 158, 11, 0.05)' },
+      { rx: 0.56, ry: 0.54, r: 0.48, speed: 0.24, phase: 4.1, color: 'rgba(35, 42, 62, 0.48)' },
     ];
 
     function resizeCanvas() {
+      if (!heroSection) return;
       const rect = heroSection.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.25 : 1.75);
       width = Math.max(1, Math.floor(rect.width));
@@ -172,20 +135,19 @@
         return;
       }
 
-      time += isMobile() ? 0.008 : 0.011;
-      pointer.x += (pointer.tx - pointer.x) * 0.045;
-      pointer.y += (pointer.ty - pointer.y) * 0.045;
+      time += isMobile() ? 0.007 : 0.01;
+      pointer.x += (pointer.tx - pointer.x) * 0.04;
+      pointer.y += (pointer.ty - pointer.y) * 0.04;
 
       ctx.clearRect(0, 0, width, height);
 
       const minDim = Math.min(width, height);
       const maxDim = Math.max(width, height);
 
-      // Soft organic glowing orbs
       blobs.forEach((b, idx) => {
-        const swayX = Math.sin(time * b.speed + b.phase) * 0.06;
-        const swayY = Math.cos(time * b.speed * 0.9 + b.phase) * 0.06;
-        const influence = idx === 0 ? 0.14 : idx === 1 ? -0.05 : 0.04;
+        const swayX = Math.sin(time * b.speed + b.phase) * 0.05;
+        const swayY = Math.cos(time * b.speed * 0.9 + b.phase) * 0.05;
+        const influence = idx === 0 ? 0.12 : idx === 1 ? -0.04 : 0.03;
         const cx = (b.rx + swayX + (pointer.x - 0.5) * influence) * width;
         const cy = (b.ry + swayY + (pointer.y - 0.5) * influence) * height;
         const radius = b.r * maxDim;
@@ -199,10 +161,9 @@
         ctx.fill();
       });
 
-      // Architectural subtle grid lines drifting gently on desktop
       if (!isMobile()) {
-        const gap = Math.max(68, Math.round(minDim / 11));
-        ctx.strokeStyle = 'rgba(244, 243, 239, 0.028)';
+        const gap = Math.max(72, Math.round(minDim / 11));
+        ctx.strokeStyle = 'rgba(244, 243, 239, 0.024)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let x = gap; x < width; x += gap) {
@@ -214,17 +175,6 @@
           ctx.lineTo(width, y + 0.5);
         }
         ctx.stroke();
-
-        // Crisp subtle interactive light ring following cursor
-        const px = pointer.x * width;
-        const py = pointer.y * height;
-        const cursorGrad = ctx.createRadialGradient(px, py, 0, px, py, 240);
-        cursorGrad.addColorStop(0, 'rgba(245, 158, 11, 0.09)');
-        cursorGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-        ctx.fillStyle = cursorGrad;
-        ctx.beginPath();
-        ctx.arc(px, py, 240, 0, Math.PI * 2);
-        ctx.fill();
       }
 
       rafId = requestAnimationFrame(drawFrame);
@@ -269,85 +219,30 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. Desktop-only Custom Cursor, Magnetic Buttons & 3D Tilt Cards
+     5. Desktop-only Border Spotlight & Discreet Magnetic Buttons
      ------------------------------------------------------------------------ */
   if (isDesktopPointer && !prefersReducedMotion) {
-    const cursorEl = document.getElementById('custom-cursor');
-    const cursorLabelEl = document.getElementById('cursor-label');
-    if (cursorEl && cursorLabelEl) {
-      let cx = window.innerWidth / 2;
-      let cy = window.innerHeight / 2;
-      let tx = cx;
-      let ty = cy;
-
-      const animateCursor = () => {
-        cx += (tx - cx) * 0.18;
-        cy += (ty - cy) * 0.18;
-        cursorEl.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
-        requestAnimationFrame(animateCursor);
-      };
-      requestAnimationFrame(animateCursor);
-
-      window.addEventListener(
+    document.querySelectorAll('[data-spotlight]').forEach((card) => {
+      card.addEventListener(
         'pointermove',
         (e) => {
-          tx = e.clientX;
-          ty = e.clientY;
-          cursorEl.classList.add('is-visible');
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+          card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
         },
         { passive: true }
       );
+    });
 
-      document.addEventListener('pointerleave', () => {
-        cursorEl.classList.remove('is-visible');
-      });
-
-      document.addEventListener('mouseover', (e) => {
-        const pillTarget = e.target.closest('[data-cursor]');
-        if (pillTarget) {
-          const text = pillTarget.getAttribute('data-cursor') || '';
-          cursorLabelEl.textContent = text;
-          cursorEl.classList.add('is-pill');
-          cursorEl.classList.remove('is-hover');
-          return;
-        }
-        const interactive = e.target.closest('a, button, summary');
-        if (interactive) {
-          cursorEl.classList.add('is-hover');
-          cursorEl.classList.remove('is-pill');
-          cursorLabelEl.textContent = '';
-          return;
-        }
-        cursorEl.classList.remove('is-pill', 'is-hover');
-        cursorLabelEl.textContent = '';
-      });
-    }
-
-    // Magnetic buttons
     document.querySelectorAll('[data-magnetic]').forEach((el) => {
       el.addEventListener('pointermove', (e) => {
         const rect = el.getBoundingClientRect();
         const x = e.clientX - (rect.left + rect.width / 2);
         const y = e.clientY - (rect.top + rect.height / 2);
-        el.style.transform = `translate3d(${(x * 0.18).toFixed(1)}px, ${(y * 0.2).toFixed(1)}px, 0)`;
+        el.style.transform = `translate3d(${(x * 0.14).toFixed(1)}px, ${(y * 0.16).toFixed(1)}px, 0)`;
       });
       el.addEventListener('pointerleave', () => {
         el.style.transform = '';
-      });
-    });
-
-    // Subtle 3D tilt on project cards
-    document.querySelectorAll('[data-tilt]').forEach((card) => {
-      card.addEventListener('pointermove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const px = (e.clientX - rect.left) / rect.width - 0.5;
-        const py = (e.clientY - rect.top) / rect.height - 0.5;
-        const rx = (-py * 3.4).toFixed(2);
-        const ry = (px * 3.4).toFixed(2);
-        card.style.transform = `perspective(1100px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-      });
-      card.addEventListener('pointerleave', () => {
-        card.style.transform = '';
       });
     });
   }
@@ -376,18 +271,15 @@
       setMobileMenu(!isOpen);
     });
     mobileMenu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        setMobileMenu(false);
-      });
+      link.addEventListener('click', () => setMobileMenu(false));
     });
   }
 
   /* ------------------------------------------------------------------------
-     7. Project Filter Tabs
+     7. Project Filter Pill (Single-line)
      ------------------------------------------------------------------------ */
   const filterBtns = Array.from(document.querySelectorAll('[data-filter]'));
   const projectCards = Array.from(document.querySelectorAll('.project-card'));
-  const projectsGrid = document.getElementById('projects-grid');
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -397,9 +289,6 @@
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', String(active));
       });
-      if (projectsGrid) {
-        projectsGrid.classList.toggle('is-filtered', filter !== 'all');
-      }
       projectCards.forEach((card) => {
         const match = filter === 'all' || card.dataset.category === filter;
         card.classList.toggle('is-hidden', !match);
@@ -412,163 +301,47 @@
   });
 
   /* ------------------------------------------------------------------------
-     8. NoctuaFlow Interactive SaaS Branch Switcher
+     8. Per-Card Escritorio | Móvil View Switch
      ------------------------------------------------------------------------ */
-  const NOCTUA_DATA = {
-    cabecera: {
-      sales: '$8.420.000',
-      salesDelta: '+18% vs. viernes',
-      tables: '14 / 18',
-      tablesDelta: '78% ocupación',
-      ticket: '$184.500',
-      ticketDelta: 'Tiempo barra 3m 20s',
-      stock: '2 insumos',
-      stockDelta: 'Reposición pendiente',
-      zone: 'Salón + Terraza',
-      queue: '4 abiertas',
-      bars: [26, 38, 54, 68, 96, 88, 72, 49],
-      tiles: [
-        ['M-01', '$412k', 'busy'],
-        ['M-02', '$285k', 'busy'],
-        ['M-03', 'Cuenta', 'pay'],
-        ['M-04', 'Libre', ''],
-        ['T-01', '$640k', 'busy'],
-        ['T-02', '$198k', 'busy'],
-        ['T-03', 'Libre', ''],
-        ['T-04', 'Cuenta', 'pay'],
-      ],
-      tickets: [
-        ['Mesa T-01 · 3× Negroni', 'Barra central · hace 1 min', 'Preparando', ''],
-        ['Mesa M-02 · Tabla de carnes', 'Cocina · hace 4 min', 'Lista', 'ok'],
-        ['Ginebra London Dry', 'Inventario · quedan 2 bot.', 'Stock bajo', 'alert'],
-        ['Cierre de turno · Sede 1', 'Arqueo sin diferencias', 'Conciliado', 'ok'],
-      ],
-    },
-    provenza: {
-      sales: '$11.960.000',
-      salesDelta: '+24% vs. viernes',
-      tables: '19 / 22',
-      tablesDelta: '86% ocupación',
-      ticket: '$218.000',
-      ticketDelta: 'Tiempo barra 2m 50s',
-      stock: '1 insumo',
-      stockDelta: 'Hielo artesanal bajo',
-      zone: 'Rooftop + Barra',
-      queue: '6 abiertas',
-      bars: [34, 48, 66, 82, 92, 100, 84, 62],
-      tiles: [
-        ['R-01', '$890k', 'busy'],
-        ['R-02', '$510k', 'busy'],
-        ['R-03', '$340k', 'busy'],
-        ['R-04', 'Cuenta', 'pay'],
-        ['B-01', '$260k', 'busy'],
-        ['B-02', 'Libre', ''],
-        ['B-03', '$720k', 'busy'],
-        ['B-04', 'Cuenta', 'pay'],
-      ],
-      tickets: [
-        ['Mesa R-01 · Botella Mezcal', 'Rooftop · hace 30 seg', 'En camino', 'ok'],
-        ['Mesa R-03 · 4× Old Fashioned', 'Barra norte · hace 2 min', 'Preparando', ''],
-        ['Hielo cristal cubo', 'Cava · 18% restante', 'Stock bajo', 'alert'],
-        ['Corte parcial 23:00', 'Datafonos sincronizados', 'Al día', 'ok'],
-      ],
-    },
-    all: {
-      sales: '$20.380.000',
-      salesDelta: '2 sedes conectadas',
-      tables: '33 / 40',
-      tablesDelta: '83% ocupación total',
-      ticket: '$201.200',
-      ticketDelta: 'Promedio red',
-      stock: '3 insumos',
-      stockDelta: 'Orden sugerida lista',
-      zone: 'Vista ejecutiva',
-      queue: '10 abiertas',
-      bars: [30, 44, 61, 76, 94, 98, 79, 55],
-      tiles: [
-        ['CAB', '$8.4M', 'busy'],
-        ['PRV', '$12.0M', 'busy'],
-        ['BAR', '3m 05s', 'pay'],
-        ['CAJA', 'OK', 'pay'],
-        ['MESA', '33/40', 'busy'],
-        ['ORD', '104', 'busy'],
-        ['ALERT', '3', ''],
-        ['DESC', '0%', ''],
-      ],
-      tickets: [
-        ['Cabecera · Turno noche', '14 mesas abiertas · $8.4M', 'Activa', 'ok'],
-        ['Provenza · Turno noche', '19 mesas abiertas · $12.0M', 'Activa', 'ok'],
-        ['Reposición consolidada', '3 insumos bajo mínimo', 'Revisar', 'alert'],
-        ['Reporte gerencial', 'Envío automático 04:00', 'Programado', ''],
-      ],
-    },
-  };
-
-  const nfTabs = Array.from(document.querySelectorAll('[data-branch]'));
-  const nfSales = document.getElementById('nf-sales');
-  const nfSalesDelta = document.getElementById('nf-sales-delta');
-  const nfTables = document.getElementById('nf-tables');
-  const nfTablesDelta = document.getElementById('nf-tables-delta');
-  const nfTicket = document.getElementById('nf-ticket');
-  const nfTicketDelta = document.getElementById('nf-ticket-delta');
-  const nfStock = document.getElementById('nf-stock');
-  const nfStockDelta = document.getElementById('nf-stock-delta');
-  const nfZone = document.getElementById('nf-zone-label');
-  const nfQueue = document.getElementById('nf-queue-count');
-  const nfTablesGrid = document.getElementById('nf-tables-grid');
-  const nfTickets = document.getElementById('nf-tickets');
-  const nfChart = document.getElementById('nf-chart');
-
-  function renderBranch(key) {
-    const d = NOCTUA_DATA[key];
-    if (!d) return;
-    if (nfSales) nfSales.textContent = d.sales;
-    if (nfSalesDelta) nfSalesDelta.textContent = d.salesDelta;
-    if (nfTables) nfTables.textContent = d.tables;
-    if (nfTablesDelta) nfTablesDelta.textContent = d.tablesDelta;
-    if (nfTicket) nfTicket.textContent = d.ticket;
-    if (nfTicketDelta) nfTicketDelta.textContent = d.ticketDelta;
-    if (nfStock) nfStock.textContent = d.stock;
-    if (nfStockDelta) nfStockDelta.textContent = d.stockDelta;
-    if (nfZone) nfZone.textContent = d.zone;
-    if (nfQueue) nfQueue.textContent = d.queue;
-
-    if (nfTablesGrid) {
-      nfTablesGrid.innerHTML = d.tiles
-        .map(([code, meta, cls]) => `<div class="table-tile ${cls}"><strong>${code}</strong>${meta}</div>`)
-        .join('');
-    }
-    if (nfTickets) {
-      nfTickets.innerHTML = d.tickets
-        .map(
-          ([title, sub, badge, cls]) =>
-            `<div class="ticket-item"><div><span class="name">${title}</span><span class="sub">${sub}</span></div><span class="ticket-badge ${cls}">${badge}</span></div>`
-        )
-        .join('');
-    }
-    if (nfChart) {
-      const bars = nfChart.querySelectorAll('.saas-bar');
-      bars.forEach((bar, i) => {
-        const val = d.bars[i] ?? 40;
-        bar.style.height = `${val}%`;
-        bar.classList.toggle('peak', val >= 88);
+  document.querySelectorAll('.project-card[data-view]').forEach((card) => {
+    const viewBtns = Array.from(card.querySelectorAll('[data-view-btn]'));
+    viewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.viewBtn;
+        card.dataset.view = view;
+        viewBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
       });
-    }
-  }
-
-  nfTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      nfTabs.forEach((t) => {
-        const active = t === tab;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-pressed', String(active));
-      });
-      renderBranch(tab.dataset.branch);
     });
   });
 
   /* ------------------------------------------------------------------------
-     9. Services Accordion
+     9. NoctuaFlow Interactive Module Explorer (No Fake Metrics)
+     ------------------------------------------------------------------------ */
+  const moduleTabs = Array.from(document.querySelectorAll('[data-module]'));
+  const modulePanels = Array.from(document.querySelectorAll('[data-module-panel]'));
+
+  moduleTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.module;
+      moduleTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-pressed', String(active));
+      });
+      modulePanels.forEach((panel) => {
+        const active = panel.dataset.modulePanel === target;
+        panel.hidden = !active;
+        panel.classList.toggle('is-active', active);
+      });
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     10. Services Accordion
      ------------------------------------------------------------------------ */
   const serviceItems = Array.from(document.querySelectorAll('.service-item'));
   serviceItems.forEach((item) => {
@@ -589,7 +362,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     10. Project Configurator Engine (No Prices — Scope + Delivery Time)
+     11. Project Configurator Engine (No Prices — Scope + Delivery Time)
      ------------------------------------------------------------------------ */
   const cfgState = {
     sector: 'Empresa / Servicios',
@@ -597,7 +370,7 @@
     typeLabel: 'Web interactiva (reservas, calculadoras, flujos)',
     minDays: 10,
     maxDays: 15,
-    extras: new Map(), // label -> days
+    extras: new Map(),
   };
 
   const sectorBtns = Array.from(document.querySelectorAll('[data-sector]'));
@@ -707,7 +480,6 @@
     businessInput.addEventListener('input', updateConfiguratorUI);
   }
 
-  // Prefill links (e.g. NoctuaFlow "Cotizar software similar")
   document.querySelectorAll('[data-prefill-sector][data-prefill-type]').forEach((link) => {
     link.addEventListener('click', () => {
       selectSector(link.dataset.prefillSector);
@@ -718,7 +490,7 @@
   updateConfiguratorUI();
 
   /* ------------------------------------------------------------------------
-     11. Accessible Case Study Drawer & Legal Modals
+     12. Accessible Case Study Drawer & Legal Modals (z-index: 9999)
      ------------------------------------------------------------------------ */
   const CASE_STUDIES = {
     aliso: {
@@ -731,11 +503,11 @@
       mobileImg: 'assets/img/projects/aliso-mobile.webp',
       mobileAlt: 'Captura móvil de ALISO Glamping',
       challenge:
-        'Reducir la dependencia de intermediarios y comisiones de plataformas externas ofreciendo una experiencia editorial serena que permita cotizar y reservar refugios en segundos desde el celular.',
+        'Reducir la dependencia de intermediarios ofreciendo una experiencia clara que permite cotizar y reservar refugios en segundos desde el celular.',
       features: [
-        'Motor de reservas con selección de fechas, huéspedes y refugio',
-        'Conversión multimoneda COP / USD y cambio de idioma ES / EN',
-        'Aplicación de cupones de descuento y desglose automático de IVA',
+        'Motor de reservas por fechas, huéspedes y refugio',
+        'Multimoneda COP / USD y cambio de idioma ES / EN',
+        'Cupones de descuento y desglose automático de IVA',
         'Mapa interactivo de la finca y bonos de regalo',
       ],
       prefillSector: 'Hotelería / Turismo',
@@ -751,12 +523,12 @@
       mobileImg: 'assets/img/projects/aurea-mobile.webp',
       mobileAlt: 'Captura móvil de Aurea Dental',
       challenge:
-        'Generar confianza clínica inmediata en tratamientos de alta inversión y facilitar que el paciente entienda sus opciones de pago antes de agendar valoración.',
+        'Generar confianza clínica inmediata y permitir que el paciente calcule sus cuotas estimadas antes de agendar valoración.',
       features: [
-        'Calculadora interactiva de cuotas en COP según tratamiento',
-        'Agendamiento por tipo de procedimiento y especialista',
-        'Acceso rápido a urgencias odontológicas 24/7 y WhatsApp',
-        'Secciones de cumplimiento legal y privacidad de pacientes',
+        'Calculadora de cuotas en COP según tratamiento',
+        'Agendamiento por procedimiento y especialista',
+        'Acceso directo a urgencias odontológicas y WhatsApp',
+        'Documentación legal y privacidad integrada',
       ],
       prefillSector: 'Salud / Clínica',
       prefillType: 'interactiva',
@@ -771,12 +543,12 @@
       mobileImg: 'assets/img/projects/sanlucas-mobile.webp',
       mobileAlt: 'Captura móvil del Hospital Veterinario San Lucas',
       challenge:
-        'Ayudar a tutores de perros y gatos a distinguir en segundos una urgencia real de una consulta programada, manteniendo una navegación clara en momentos de estrés.',
+        'Ayudar a tutores a distinguir una urgencia real de una consulta programada, con navegación clara en momentos críticos.',
       features: [
-        'Triaje interactivo de urgencias en vivo con orientación inmediata',
-        'Calendario preventivo y accesos separados para perro y gato',
-        'Descarga directa de citas en formato .ics para el calendario del celular',
-        'Botones fijos de llamada de urgencia 24/7 y WhatsApp en móvil',
+        'Triaje de urgencias en vivo con orientación inmediata',
+        'Calendario preventivo para perro y gato',
+        'Descarga directa de citas en formato .ics',
+        'Accesos fijos de urgencia 24/7 en móvil',
       ],
       prefillSector: 'Veterinaria',
       prefillType: 'interactiva',
@@ -791,12 +563,12 @@
       mobileImg: 'assets/img/projects/soliva-mobile.webp',
       mobileAlt: 'Captura móvil de SÓLIVA Casa Termal y Spa',
       challenge:
-        'Traducir la calma sensorial de una casa termal de piedra en una web que guíe al visitante hacia su ritual ideal, aumente la compra de bonos regalo y fomente membresías recurrentes.',
+        'Traducir la calma de una casa termal en una web que guíe hacia el ritual ideal, bonos regalo y membresías.',
       features: [
-        'Recorrido interactivo del circuito termal de 5 salas',
-        'Concierge sensorial para recomendar tratamientos según intención',
-        'Compra digital de bonos regalo con dedicación personalizada',
-        'Presentación clara de planes de membresía y disponibilidad en tiempo real',
+        'Circuito termal interactivo de 5 salas',
+        'Concierge sensorial para recomendar tratamientos',
+        'Bonos regalo con dedicatoria personalizada',
+        'Planes de membresía y horarios claros',
       ],
       prefillSector: 'Spa / Bienestar',
       prefillType: 'interactiva',

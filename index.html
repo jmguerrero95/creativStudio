@@ -32,10 +32,10 @@
   <link rel="apple-touch-icon" href="assets/img/icon-192.png">
   <link rel="manifest" href="site.webmanifest">
 
-  <!-- Google Fonts -->
+  <!-- Google Fonts: Plus Jakarta Sans + Inter + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- Styles -->
   <link rel="stylesheet" href="assets/css/styles.css">
@@ -127,7 +127,7 @@
             "name": "¿Cómo funciona la vista previa inicial y los pagos 50/50?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Primero te mostramos una vista previa visual de portada sin anticipo ni compromiso para validar el estilo y enfoque de tu marca. Si decides avanzar, acordamos los ajustes a medida y se realiza el 50% inicial para iniciar el desarrollo; el 50% restante se paga al momento de entregar y publicar tu sitio en vivo. En software o sistemas complejos definimos un plan por hitos tras el diagnóstico inicial."
+              "text": "Mostramos una portada inicial sin anticipo para validar dirección. Si apruebas avanzar, se paga el 50% para iniciar desarrollo y el 50% restante al publicar. En software complejo acordamos hitos tras diagnóstico."
             }
           },
           {
@@ -135,7 +135,7 @@
             "name": "¿Cómo se calculan los tiempos de entrega?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Dependen del alcance real: una landing de alto impacto toma de 5 a 7 días hábiles, una web interactiva entre 10 y 15 días hábiles, un sitio multipágina de 15 a 20 días hábiles y un software a medida entre 4 y 8 semanas por entregas. El plazo empieza a contar desde la aprobación de la vista previa inicial y la entrega de tu material."
+              "text": "Landing: 5 a 7 días hábiles. Web interactiva: 10 a 15 días. Multipágina: 15 a 20 días. Software a medida: 4 a 8 semanas por entregas. El plazo inicia al aprobar la vista previa y recibir tu material."
             }
           },
           {
@@ -143,23 +143,23 @@
             "name": "¿El dominio y el código quedan a mi nombre?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Sí, al 100%. No usamos plataformas cerradas que te aten a una mensualidad eterna ni retenemos tus accesos. Al finalizar el proyecto, tanto el dominio como el repositorio del código y los archivos de diseño quedan bajo tu titularidad."
+              "text": "Sí, 100%. No usamos plataformas cerradas ni ataduras mensuales. Al finalizar, el dominio, el código y los archivos quedan bajo tu titularidad."
             }
           },
           {
             "@type": "Question",
-            "name": "¿Trabajan con negocios fuera de Bucaramanga o fuera de Colombia?",
+            "name": "¿Trabajan fuera de Bucaramanga o fuera de Colombia?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Sí. Aunque nuestra base está en Bucaramanga, Colombia, trabajamos de forma remota con empresas en Bogotá, Medellín, Cali, Barranquilla y otros países de Latinoamérica. Todo el proceso fluye por WhatsApp y videollamadas breves, con soporte multimoneda en COP o USD cuando el proyecto lo requiere."
+              "text": "Sí. Trabajamos de forma remota con empresas en toda Colombia y Latinoamérica por WhatsApp y videollamadas breves, con soporte multimoneda en COP o USD."
             }
           },
           {
             "@type": "Question",
-            "name": "¿Puedo pedir cambios o actualizaciones después de publicar?",
+            "name": "¿Puedo pedir cambios después de publicar?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Claro. Te entregamos una capacitación breve para que entiendas cómo funciona tu web y dejamos acompañamiento para ajustes puntuales. Si luego necesitas nuevas secciones, automatizaciones o mejoras SEO, podemos cotizarlas por módulo sin tener que rehacer todo desde cero."
+              "text": "Claro. Entregamos capacitación breve y acompañamiento inicial. Si luego requieres nuevos módulos, automatizaciones o SEO adicional, los cotizamos por separado."
             }
           }
         ]
@@ -174,16 +174,11 @@
   <!-- Reading progress hairline -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Subtle film grain overlay -->
+  <!-- Subtle grain overlay -->
   <div class="noise-overlay" aria-hidden="true"></div>
 
-  <!-- Custom contextual cursor (desktop hover devices only) -->
-  <div class="custom-cursor" id="custom-cursor" aria-hidden="true">
-    <span class="cursor-label" id="cursor-label"></span>
-  </div>
-
   <!-- ====================================================================
-       1. Floating Glassmorphism Header
+       1. Header Flotante Minimalista
        ==================================================================== -->
   <header class="site-header" id="site-header">
     <div class="header-inner">
@@ -195,7 +190,7 @@
           <path d="M32 32H49" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="square"/>
           <rect x="43" y="17" width="7" height="7" fill="#F59E0B"/>
         </svg>
-        <span>CreativStudio<span class="dot">.</span></span>
+        <span>CreativStudio</span>
       </a>
 
       <nav aria-label="Navegación principal">
@@ -204,17 +199,11 @@
           <li><a href="#servicios">Servicios</a></li>
           <li><a href="#proceso">Proceso</a></li>
           <li><a href="#estudio">Estudio</a></li>
-          <li><a href="#cotizador">Cotizar</a></li>
         </ul>
       </nav>
 
       <div class="header-right">
-        <div class="live-status" aria-label="Hora local en Colombia y disponibilidad">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="live-clock">CO · --:--</span>
-        </div>
-
-        <a class="btn btn-primary btn-sm header-cta" href="#cotizador" data-magnetic data-cursor="COTIZAR">
+        <a class="btn btn-primary btn-sm header-cta" href="#cotizador" data-magnetic>
           Cotizar
         </a>
 
@@ -237,11 +226,6 @@
     </ul>
 
     <div class="mobile-menu-footer">
-      <div class="mobile-clock">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span id="mobile-clock">CO · --:--</span>
-        <span>· Disponible para nuevos proyectos</span>
-      </div>
       <a class="btn btn-primary btn-full" href="https://wa.me/573208246257?text=Hola%20CreativStudio%2C%20quiero%20cotizar%20un%20proyecto%20digital." target="_blank" rel="noopener noreferrer">
         Escribir por WhatsApp
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
@@ -251,7 +235,7 @@
 
   <main id="contenido">
     <!-- ==================================================================
-         2. Monumental Hero (Instant Paint — Zero Preloader)
+         2. Hero Limpio y Preciso (Instant Paint — Cero Preloader)
          ================================================================== -->
     <section class="hero" id="inicio" aria-labelledby="hero-title">
       <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
@@ -260,40 +244,25 @@
       <div class="container hero-content">
         <p class="hero-tag">
           <span class="amber-pip" aria-hidden="true"></span>
-          DISEÑO WEB A MEDIDA &amp; SOFTWARE · COLOMBIA Y LATAM
+          Diseño web a medida &amp; software · Colombia y LATAM
         </p>
 
         <h1 class="hero-title" id="hero-title">
-          Diseño web a medida y <em>software</em> que convierten visitantes en clientes.
+          Diseño web a medida y <span class="title-accent">software</span> que convierten visitantes en clientes
         </h1>
 
         <p class="hero-subtitle">
-          Construimos sitios interactivos y sistemas web a medida para marcas y empresas que dejaron atrás las plantillas genéricas.
+          Sitios interactivos y sistemas web propios para empresas que dejaron atrás las plantillas genéricas.
         </p>
 
         <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="#proyectos" data-magnetic data-cursor="EXPLORAR">
+          <a class="btn btn-primary btn-lg" href="#proyectos" data-magnetic>
             Explorar proyectos
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
           </a>
-          <a class="btn btn-secondary btn-lg" href="#cotizador" data-magnetic data-cursor="COTIZAR">
+          <a class="btn btn-secondary btn-lg" href="#cotizador" data-magnetic>
             Calcular mi proyecto
           </a>
-        </div>
-
-        <div class="hero-meta-row">
-          <div class="hero-stat">
-            <span class="hero-stat-val">4 sitios en vivo</span>
-            <span class="hero-stat-label">Abiertos para explorar ahora</span>
-          </div>
-          <div class="hero-stat">
-            <span class="hero-stat-val">Sin anticipo inicial</span>
-            <span class="hero-stat-label">Vista previa antes de comprometerte</span>
-          </div>
-          <div class="hero-stat">
-            <span class="hero-stat-val">10 años</span>
-            <span class="hero-stat-label">Trato directo con el fundador</span>
-          </div>
         </div>
       </div>
 
@@ -301,27 +270,27 @@
       <div class="marquee" aria-label="Capacidades principales">
         <div class="marquee-track">
           <div class="marquee-group">
-            <span>DISEÑO A MEDIDA</span><span class="marquee-sep" aria-hidden="true">·</span>
-            <span>EXPERIENCIAS INTERACTIVAS</span><span class="marquee-sep" aria-hidden="true">·</span>
-            <span>RESERVAS Y CALCULADORAS</span><span class="marquee-sep" aria-hidden="true">·</span>
-            <span>SOFTWARE FULL-STACK</span><span class="marquee-sep" aria-hidden="true">·</span>
-            <span>AUTOMATIZACIÓN IA</span><span class="marquee-sep" aria-hidden="true">·</span>
-            <span>SEO TÉCNICO</span><span class="marquee-sep" aria-hidden="true">·</span>
+            <span>Diseño a medida</span><span class="marquee-sep" aria-hidden="true">·</span>
+            <span>Experiencias interactivas</span><span class="marquee-sep" aria-hidden="true">·</span>
+            <span>Reservas y calculadoras</span><span class="marquee-sep" aria-hidden="true">·</span>
+            <span>Software full-stack</span><span class="marquee-sep" aria-hidden="true">·</span>
+            <span>Automatización IA</span><span class="marquee-sep" aria-hidden="true">·</span>
+            <span>SEO técnico</span><span class="marquee-sep" aria-hidden="true">·</span>
           </div>
           <div class="marquee-group" aria-hidden="true">
-            <span>DISEÑO A MEDIDA</span><span class="marquee-sep">·</span>
-            <span>EXPERIENCIAS INTERACTIVAS</span><span class="marquee-sep">·</span>
-            <span>RESERVAS Y CALCULADORAS</span><span class="marquee-sep">·</span>
-            <span>SOFTWARE FULL-STACK</span><span class="marquee-sep">·</span>
-            <span>AUTOMATIZACIÓN IA</span><span class="marquee-sep">·</span>
-            <span>SEO TÉCNICO</span><span class="marquee-sep">·</span>
+            <span>Diseño a medida</span><span class="marquee-sep">·</span>
+            <span>Experiencias interactivas</span><span class="marquee-sep">·</span>
+            <span>Reservas y calculadoras</span><span class="marquee-sep">·</span>
+            <span>Software full-stack</span><span class="marquee-sep">·</span>
+            <span>Automatización IA</span><span class="marquee-sep">·</span>
+            <span>SEO técnico</span><span class="marquee-sep">·</span>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ==================================================================
-         3. Interactive Project Showcase
+         3. Portafolio — Grid 2×2 Simétrico + Switch Escritorio / Móvil
          ================================================================== -->
     <section class="section" id="proyectos" aria-labelledby="proyectos-title">
       <div class="container">
@@ -329,10 +298,10 @@
           <div>
             <span class="eyebrow">Portafolio seleccionado</span>
             <h2 class="section-heading" id="proyectos-title">
-              Trabajo real en <em>producción</em>.
+              Trabajo real en <span class="title-accent">producción</span>
             </h2>
             <p class="section-lead">
-              Cuatro sitios en vivo y una plataforma de software multi-sede. Sectores distintos que prueban la misma regla: cada negocio merece una experiencia diseñada para su cliente real.
+              Cuatro sitios en vivo y una plataforma de software multi-sede en sectores distintos.
             </p>
           </div>
 
@@ -345,54 +314,64 @@
 
         <div class="projects-grid" id="projects-grid">
           <!-- 01 ALISO Glamping -->
-          <article class="project-card reveal" data-category="live" data-span="wide" data-tilt>
-            <a class="project-stage" href="https://jmguerrero95.github.io/Aliso-glamping/" target="_blank" rel="noopener noreferrer" aria-label="Abrir ALISO Glamping en vivo" data-cursor="VER EN VIVO ↗">
-              <div class="browser-frame">
-                <div class="browser-bar" aria-hidden="true">
-                  <span class="browser-dot"></span>
-                  <span class="browser-dot"></span>
-                  <span class="browser-dot"></span>
-                  <span class="browser-url">jmguerrero95.github.io/Aliso-glamping</span>
+          <article class="project-card reveal" data-category="live" data-view="desktop" data-spotlight>
+            <div class="project-stage">
+              <div class="stage-topbar">
+                <div class="stage-url-wrap">
+                  <span class="browser-dots" aria-hidden="true">
+                    <span class="browser-dot"></span>
+                    <span class="browser-dot"></span>
+                    <span class="browser-dot"></span>
+                  </span>
+                  <span class="browser-url">aliso-glamping</span>
                 </div>
-                <div class="browser-screen">
+                <div class="view-switch" role="group" aria-label="Cambiar vista de ALISO Glamping">
+                  <button class="view-btn is-active" type="button" data-view-btn="desktop" aria-pressed="true">Escritorio</button>
+                  <button class="view-btn" type="button" data-view-btn="mobile" aria-pressed="false">Móvil</button>
+                </div>
+              </div>
+
+              <a class="stage-viewport" href="https://jmguerrero95.github.io/Aliso-glamping/" target="_blank" rel="noopener noreferrer" aria-label="Abrir ALISO Glamping en vivo">
+                <div class="stage-desktop">
                   <img
                     src="assets/img/projects/aliso-desktop.webp"
-                    alt="Captura de escritorio de ALISO Glamping con selector de fechas y disponibilidad de refugios en el bosque de niebla"
+                    alt="Captura de escritorio de ALISO Glamping con reservas de refugios en el bosque de niebla"
                     width="1440"
                     height="900"
                     loading="eager"
                     fetchpriority="high"
                   >
                 </div>
-              </div>
-              <div class="phone-frame" data-parallax="18" aria-hidden="true">
-                <div class="phone-notch"></div>
-                <div class="phone-screen">
-                  <img
-                    src="assets/img/projects/aliso-mobile.webp"
-                    alt=""
-                    width="780"
-                    height="1688"
-                    loading="lazy"
-                  >
+                <div class="stage-mobile">
+                  <div class="stage-phone">
+                    <span class="stage-phone-notch" aria-hidden="true"></span>
+                    <img
+                      src="assets/img/projects/aliso-mobile.webp"
+                      alt="Vista móvil de ALISO Glamping"
+                      width="780"
+                      height="1688"
+                      loading="lazy"
+                    >
+                  </div>
                 </div>
-              </div>
-            </a>
+              </a>
+            </div>
+
             <div class="project-body">
               <div class="project-meta">
-                <span class="project-index">01 / 05</span>
+                <span class="project-index">01 / 04</span>
                 <span class="project-sector">Hotelería y Turismo</span>
               </div>
               <h3 class="project-title">ALISO Glamping</h3>
               <p class="project-summary">
-                Reservas directas en COP y USD, validación de cupones, cálculo automático de IVA, cambio de idioma ES/EN y mapa interactivo de la finca.
+                Reservas en COP/USD, cupones, cálculo de IVA, idioma ES/EN y mapa interactivo.
               </p>
               <div class="project-actions">
-                <a class="btn btn-primary btn-sm" href="https://jmguerrero95.github.io/Aliso-glamping/" target="_blank" rel="noopener noreferrer" data-cursor="VER EN VIVO ↗">
+                <a class="btn btn-primary btn-sm" href="https://jmguerrero95.github.io/Aliso-glamping/" target="_blank" rel="noopener noreferrer">
                   Abrir en vivo
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
                 </a>
-                <button class="btn btn-ghost" type="button" data-open-case="aliso" data-cursor="VER CASO">
+                <button class="btn btn-ghost" type="button" data-open-case="aliso">
                   Ver caso
                 </button>
               </div>
@@ -400,53 +379,63 @@
           </article>
 
           <!-- 02 Aurea Dental -->
-          <article class="project-card reveal" data-category="live" data-span="narrow offset" data-tilt>
-            <a class="project-stage" href="https://jmguerrero95.github.io/odontologia-aurea-dental/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Aurea Dental en vivo" data-cursor="VER EN VIVO ↗">
-              <div class="browser-frame">
-                <div class="browser-bar" aria-hidden="true">
-                  <span class="browser-dot"></span>
-                  <span class="browser-dot"></span>
-                  <span class="browser-dot"></span>
-                  <span class="browser-url">jmguerrero95.github.io/odontologia-aurea-dental</span>
+          <article class="project-card reveal" data-category="live" data-view="desktop" data-spotlight>
+            <div class="project-stage">
+              <div class="stage-topbar">
+                <div class="stage-url-wrap">
+                  <span class="browser-dots" aria-hidden="true">
+                    <span class="browser-dot"></span>
+                    <span class="browser-dot"></span>
+                    <span class="browser-dot"></span>
+                  </span>
+                  <span class="browser-url">aurea-dental</span>
                 </div>
-                <div class="browser-screen">
+                <div class="view-switch" role="group" aria-label="Cambiar vista de Aurea Dental">
+                  <button class="view-btn is-active" type="button" data-view-btn="desktop" aria-pressed="true">Escritorio</button>
+                  <button class="view-btn" type="button" data-view-btn="mobile" aria-pressed="false">Móvil</button>
+                </div>
+              </div>
+
+              <a class="stage-viewport" href="https://jmguerrero95.github.io/odontologia-aurea-dental/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Aurea Dental en vivo">
+                <div class="stage-desktop">
                   <img
                     src="assets/img/projects/aurea-desktop.webp"
-                    alt="Captura de escritorio de Aurea Dental mostrando diseño de sonrisa 3D y módulo de agendamiento de citas"
+                    alt="Captura de escritorio de Aurea Dental con diseño de sonrisa 3D y agendamiento"
                     width="1440"
                     height="900"
                     loading="lazy"
                   >
                 </div>
-              </div>
-              <div class="phone-frame" data-parallax="26" aria-hidden="true">
-                <div class="phone-notch"></div>
-                <div class="phone-screen">
-                  <img
-                    src="assets/img/projects/aurea-mobile.webp"
-                    alt=""
-                    width="780"
-                    height="1688"
-                    loading="lazy"
-                  >
+                <div class="stage-mobile">
+                  <div class="stage-phone">
+                    <span class="stage-phone-notch" aria-hidden="true"></span>
+                    <img
+                      src="assets/img/projects/aurea-mobile.webp"
+                      alt="Vista móvil de Aurea Dental"
+                      width="780"
+                      height="1688"
+                      loading="lazy"
+                    >
+                  </div>
                 </div>
-              </div>
-            </a>
+              </a>
+            </div>
+
             <div class="project-body">
               <div class="project-meta">
-                <span class="project-index">02 / 05</span>
+                <span class="project-index">02 / 04</span>
                 <span class="project-sector">Salud y Estética</span>
               </div>
               <h3 class="project-title">Aurea Dental</h3>
               <p class="project-summary">
-                Calculadora de cuotas en COP para tratamientos estéticos, agendamiento por especialista y cumplimiento legal integrado.
+                Calculadora de cuotas en COP, agendamiento por especialista y cumplimiento legal.
               </p>
               <div class="project-actions">
-                <a class="btn btn-primary btn-sm" href="https://jmguerrero95.github.io/odontologia-aurea-dental/" target="_blank" rel="noopener noreferrer" data-cursor="VER EN VIVO ↗">
+                <a class="btn btn-primary btn-sm" href="https://jmguerrero95.github.io/odontologia-aurea-dental/" target="_blank" rel="noopener noreferrer">
                   Abrir en vivo
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
                 </a>
-                <button class="btn btn-ghost" type="button" data-open-case="aurea" data-cursor="VER CASO">
+                <button class="btn btn-ghost" type="button" data-open-case="aurea">
                   Ver caso
                 </button>
               </div>
@@ -454,53 +443,63 @@
           </article>
 
           <!-- 03 Hospital Veterinario San Lucas -->
-          <article class="project-card reveal" data-category="live" data-span="narrow" data-tilt>
-            <a class="project-stage" href="https://jmguerrero95.github.io/HospVeterinaria-sanlucas/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Hospital Veterinario San Lucas en vivo" data-cursor="VER EN VIVO ↗">
-              <div class="browser-frame">
-                <div class="browser-bar" aria-hidden="true">
-                  <span class="browser-dot"></span>
-                  <span class="browser-dot"></span>
-                  <span class="browser-dot"></span>
-                  <span class="browser-url">jmguerrero95.github.io/HospVeterinaria-sanlucas</span>
+          <article class="project-card reveal" data-category="live" data-view="desktop" data-spotlight>
+            <div class="project-stage">
+              <div class="stage-topbar">
+                <div class="stage-url-wrap">
+                  <span class="browser-dots" aria-hidden="true">
+                    <span class="browser-dot"></span>
+                    <span class="browser-dot"></span>
+                    <span class="browser-dot"></span>
+                  </span>
+                  <span class="browser-url">hospital-san-lucas</span>
                 </div>
-                <div class="browser-screen">
+                <div class="view-switch" role="group" aria-label="Cambiar vista de Hospital Veterinario San Lucas">
+                  <button class="view-btn is-active" type="button" data-view-btn="desktop" aria-pressed="true">Escritorio</button>
+                  <button class="view-btn" type="button" data-view-btn="mobile" aria-pressed="false">Móvil</button>
+                </div>
+              </div>
+
+              <a class="stage-viewport" href="https://jmguerrero95.github.io/HospVeterinaria-sanlucas/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Hospital Veterinario San Lucas en vivo">
+                <div class="stage-desktop">
                   <img
                     src="assets/img/projects/sanlucas-desktop.webp"
-                    alt="Captura de escritorio del Hospital Veterinario San Lucas con accesos a urgencias 24/7 y agendamiento en línea"
+                    alt="Captura de escritorio del Hospital Veterinario San Lucas con urgencias 24/7"
                     width="1440"
                     height="900"
                     loading="lazy"
                   >
                 </div>
-              </div>
-              <div class="phone-frame" data-parallax="22" aria-hidden="true">
-                <div class="phone-notch"></div>
-                <div class="phone-screen">
-                  <img
-                    src="assets/img/projects/sanlucas-mobile.webp"
-                    alt=""
-                    width="780"
-                    height="1688"
-                    loading="lazy"
-                  >
+                <div class="stage-mobile">
+                  <div class="stage-phone">
+                    <span class="stage-phone-notch" aria-hidden="true"></span>
+                    <img
+                      src="assets/img/projects/sanlucas-mobile.webp"
+                      alt="Vista móvil del Hospital Veterinario San Lucas"
+                      width="780"
+                      height="1688"
+                      loading="lazy"
+                    >
+                  </div>
                 </div>
-              </div>
-            </a>
+              </a>
+            </div>
+
             <div class="project-body">
               <div class="project-meta">
-                <span class="project-index">03 / 05</span>
+                <span class="project-index">03 / 04</span>
                 <span class="project-sector">Servicios Médicos 24/7</span>
               </div>
               <h3 class="project-title">Hospital Veterinario San Lucas</h3>
               <p class="project-summary">
-                Triaje de urgencias en vivo, calendario preventivo por edad de mascota y descarga directa de citas en formato <code>.ics</code>.
+                Triaje de urgencias, calendario preventivo y descarga de citas en formato <code>.ics</code>.
               </p>
               <div class="project-actions">
-                <a class="btn btn-primary btn-sm" href="https://jmguerrero95.github.io/HospVeterinaria-sanlucas/" target="_blank" rel="noopener noreferrer" data-cursor="VER EN VIVO ↗">
+                <a class="btn btn-primary btn-sm" href="https://jmguerrero95.github.io/HospVeterinaria-sanlucas/" target="_blank" rel="noopener noreferrer">
                   Abrir en vivo
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
                 </a>
-                <button class="btn btn-ghost" type="button" data-open-case="sanlucas" data-cursor="VER CASO">
+                <button class="btn btn-ghost" type="button" data-open-case="sanlucas">
                   Ver caso
                 </button>
               </div>
@@ -508,167 +507,228 @@
           </article>
 
           <!-- 04 SÓLIVA Casa Termal & Spa -->
-          <article class="project-card reveal" data-category="live" data-span="wide offset" data-tilt>
-            <a class="project-stage" href="https://jmguerrero95.github.io/soliva-spa/" target="_blank" rel="noopener noreferrer" aria-label="Abrir SÓLIVA Casa Termal y Spa en vivo" data-cursor="VER EN VIVO ↗">
-              <div class="browser-frame">
-                <div class="browser-bar" aria-hidden="true">
-                  <span class="browser-dot"></span>
-                  <span class="browser-dot"></span>
-                  <span class="browser-dot"></span>
-                  <span class="browser-url">jmguerrero95.github.io/soliva-spa</span>
+          <article class="project-card reveal" data-category="live" data-view="desktop" data-spotlight>
+            <div class="project-stage">
+              <div class="stage-topbar">
+                <div class="stage-url-wrap">
+                  <span class="browser-dots" aria-hidden="true">
+                    <span class="browser-dot"></span>
+                    <span class="browser-dot"></span>
+                    <span class="browser-dot"></span>
+                  </span>
+                  <span class="browser-url">soliva-spa</span>
                 </div>
-                <div class="browser-screen">
+                <div class="view-switch" role="group" aria-label="Cambiar vista de SÓLIVA Casa Termal & Spa">
+                  <button class="view-btn is-active" type="button" data-view-btn="desktop" aria-pressed="true">Escritorio</button>
+                  <button class="view-btn" type="button" data-view-btn="mobile" aria-pressed="false">Móvil</button>
+                </div>
+              </div>
+
+              <a class="stage-viewport" href="https://jmguerrero95.github.io/soliva-spa/" target="_blank" rel="noopener noreferrer" aria-label="Abrir SÓLIVA Casa Termal y Spa en vivo">
+                <div class="stage-desktop">
                   <img
                     src="assets/img/projects/soliva-desktop.webp"
-                    alt="Captura de escritorio de SÓLIVA Casa Termal y Spa con estética de piedra minimalista y reserva de circuito termal"
+                    alt="Captura de escritorio de SÓLIVA Casa Termal y Spa con estética de piedra minimalista"
                     width="1440"
                     height="900"
                     loading="lazy"
                   >
                 </div>
-              </div>
-              <div class="phone-frame" data-parallax="18" aria-hidden="true">
-                <div class="phone-notch"></div>
-                <div class="phone-screen">
-                  <img
-                    src="assets/img/projects/soliva-mobile.webp"
-                    alt=""
-                    width="780"
-                    height="1688"
-                    loading="lazy"
-                  >
+                <div class="stage-mobile">
+                  <div class="stage-phone">
+                    <span class="stage-phone-notch" aria-hidden="true"></span>
+                    <img
+                      src="assets/img/projects/soliva-mobile.webp"
+                      alt="Vista móvil de SÓLIVA Casa Termal y Spa"
+                      width="780"
+                      height="1688"
+                      loading="lazy"
+                    >
+                  </div>
                 </div>
-              </div>
-            </a>
+              </a>
+            </div>
+
             <div class="project-body">
               <div class="project-meta">
-                <span class="project-index">04 / 05</span>
+                <span class="project-index">04 / 04</span>
                 <span class="project-sector">Bienestar y Lujo</span>
               </div>
               <h3 class="project-title">SÓLIVA Casa Termal &amp; Spa</h3>
               <p class="project-summary">
-                Circuito termal interactivo, concierge sensorial para recomendar experiencias, compra de bonos regalo y planes de membresía.
+                Circuito termal interactivo, concierge sensorial, bonos regalo y membresías.
               </p>
               <div class="project-actions">
-                <a class="btn btn-primary btn-sm" href="https://jmguerrero95.github.io/soliva-spa/" target="_blank" rel="noopener noreferrer" data-cursor="VER EN VIVO ↗">
+                <a class="btn btn-primary btn-sm" href="https://jmguerrero95.github.io/soliva-spa/" target="_blank" rel="noopener noreferrer">
                   Abrir en vivo
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
                 </a>
-                <button class="btn btn-ghost" type="button" data-open-case="soliva" data-cursor="VER CASO">
+                <button class="btn btn-ghost" type="button" data-open-case="soliva">
                   Ver caso
                 </button>
               </div>
             </div>
           </article>
 
-          <!-- 05 NoctuaFlow — Featured Full-Width Software Card -->
-          <article class="project-card noctua-card reveal" data-category="software" data-span="full">
+          <!-- NoctuaFlow — Bloque Honesto de Módulos del Sistema -->
+          <article class="project-card noctua-card reveal" data-category="software" data-spotlight>
             <div class="noctua-stage">
-              <div class="saas-app" aria-label="Vista previa interactiva de la plataforma NoctuaFlow">
-                <div class="saas-topbar">
-                  <div class="saas-brand">
-                    <span class="pip" aria-hidden="true"></span>
-                    <span>NoctuaFlow POS</span>
-                    <span class="saas-live-pill">● EN VIVO</span>
+              <div class="module-app" aria-label="Esquema interactivo de módulos de NoctuaFlow">
+                <div class="module-topbar">
+                  <div class="module-brand">
+                    <span class="module-pip" aria-hidden="true"></span>
+                    <span>NoctuaFlow</span>
                   </div>
-                  <div class="saas-branches" role="group" aria-label="Cambiar sede en la vista previa">
-                    <button class="saas-tab is-active" type="button" aria-pressed="true" data-branch="cabecera">Cabecera</button>
-                    <button class="saas-tab" type="button" aria-pressed="false" data-branch="provenza">Provenza</button>
-                    <button class="saas-tab" type="button" aria-pressed="false" data-branch="all">Consolidado</button>
-                  </div>
+                  <span class="module-honest-badge">Sistema propio · Demo privada</span>
                 </div>
 
-                <div class="saas-body">
-                  <div class="saas-kpis">
-                    <div class="saas-kpi">
-                      <div class="saas-kpi-label">Caja del turno</div>
-                      <div class="saas-kpi-val" id="nf-sales">$8.420.000</div>
-                      <div class="saas-kpi-delta" id="nf-sales-delta">+18% vs. viernes</div>
+                <div class="module-tabs" role="group" aria-label="Explorar módulos de NoctuaFlow">
+                  <button class="module-tab is-active" type="button" data-module="mesas" aria-pressed="true">Mesas y Comandas</button>
+                  <button class="module-tab" type="button" data-module="caja" aria-pressed="false">Caja y Turnos</button>
+                  <button class="module-tab" type="button" data-module="inventario" aria-pressed="false">Inventario y Sedes</button>
+                </div>
+
+                <div class="module-canvas" id="module-canvas">
+                  <!-- Panel 1: Mesas y Comandas -->
+                  <div class="module-panel is-active" data-module-panel="mesas">
+                    <div class="flow-section">
+                      <span class="flow-label">Flujo operativo del pedido</span>
+                      <div class="flow-steps">
+                        <div class="flow-node">
+                          <span class="flow-num">01</span>
+                          <strong>Toma en mesa</strong>
+                          <span>Pedido por zona</span>
+                        </div>
+                        <span class="flow-arrow" aria-hidden="true">→</span>
+                        <div class="flow-node">
+                          <span class="flow-num">02</span>
+                          <strong>Comanda digital</strong>
+                          <span>Enrutada al área</span>
+                        </div>
+                        <span class="flow-arrow" aria-hidden="true">→</span>
+                        <div class="flow-node">
+                          <span class="flow-num">03</span>
+                          <strong>Barra y cocina</strong>
+                          <span>Estado por ítem</span>
+                        </div>
+                        <span class="flow-arrow" aria-hidden="true">→</span>
+                        <div class="flow-node flow-node--accent">
+                          <span class="flow-num">04</span>
+                          <strong>Despacho</strong>
+                          <span>Cuenta actualizada</span>
+                        </div>
+                      </div>
                     </div>
-                    <div class="saas-kpi">
-                      <div class="saas-kpi-label">Mesas activas</div>
-                      <div class="saas-kpi-val" id="nf-tables">14 / 18</div>
-                      <div class="saas-kpi-delta" id="nf-tables-delta">78% ocupación</div>
-                    </div>
-                    <div class="saas-kpi">
-                      <div class="saas-kpi-label">Ticket promedio</div>
-                      <div class="saas-kpi-val" id="nf-ticket">$184.500</div>
-                      <div class="saas-kpi-delta" id="nf-ticket-delta">Tiempo barra 3m 20s</div>
-                    </div>
-                    <div class="saas-kpi">
-                      <div class="saas-kpi-label">Alertas stock</div>
-                      <div class="saas-kpi-val" id="nf-stock">2 insumos</div>
-                      <div class="saas-kpi-delta warn" id="nf-stock-delta">Reposición pendiente</div>
+
+                    <div class="zone-grid">
+                      <div class="zone-card">
+                        <span class="zone-name">Salón</span>
+                        <div class="zone-states">
+                          <span class="state-chip">Disponible</span>
+                          <span class="state-chip state-chip--busy">En servicio</span>
+                        </div>
+                      </div>
+                      <div class="zone-card">
+                        <span class="zone-name">Barra</span>
+                        <div class="zone-states">
+                          <span class="state-chip state-chip--busy">Consumo abierto</span>
+                          <span class="state-chip state-chip--ok">Lista para cobro</span>
+                        </div>
+                      </div>
+                      <div class="zone-card">
+                        <span class="zone-name">Terraza</span>
+                        <div class="zone-states">
+                          <span class="state-chip">Disponible</span>
+                          <span class="state-chip state-chip--ok">Cuenta solicitada</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  <div class="saas-lower">
-                    <div class="saas-panel">
-                      <div class="saas-panel-head">
-                        <span>Mapa de mesas</span>
-                        <span id="nf-zone-label">Salón + Terraza</span>
-                      </div>
-                      <div class="tables-grid" id="nf-tables-grid">
-                        <div class="table-tile busy"><strong>M-01</strong>$412k</div>
-                        <div class="table-tile busy"><strong>M-02</strong>$285k</div>
-                        <div class="table-tile pay"><strong>M-03</strong>Cuenta</div>
-                        <div class="table-tile"><strong>M-04</strong>Libre</div>
-                        <div class="table-tile busy"><strong>T-01</strong>$640k</div>
-                        <div class="table-tile busy"><strong>T-02</strong>$198k</div>
-                        <div class="table-tile"><strong>T-03</strong>Libre</div>
-                        <div class="table-tile pay"><strong>T-04</strong>Cuenta</div>
-                      </div>
-                      <div class="saas-panel-head saas-panel-head--chart">
-                        <span>Ritmo de pedidos (8 h)</span>
-                        <span>Pico 23:00</span>
-                      </div>
-                      <div class="saas-chart" id="nf-chart" aria-hidden="true">
-                        <div class="saas-bar" style="height:26%"></div>
-                        <div class="saas-bar" style="height:38%"></div>
-                        <div class="saas-bar" style="height:54%"></div>
-                        <div class="saas-bar" style="height:68%"></div>
-                        <div class="saas-bar peak" style="height:96%"></div>
-                        <div class="saas-bar peak" style="height:88%"></div>
-                        <div class="saas-bar" style="height:72%"></div>
-                        <div class="saas-bar" style="height:49%"></div>
+                  <!-- Panel 2: Caja y Turnos -->
+                  <div class="module-panel" data-module-panel="caja" hidden>
+                    <div class="flow-section">
+                      <span class="flow-label">Ciclo de control por turno</span>
+                      <div class="flow-steps">
+                        <div class="flow-node">
+                          <span class="flow-num">01</span>
+                          <strong>Apertura</strong>
+                          <span>Base inicial</span>
+                        </div>
+                        <span class="flow-arrow" aria-hidden="true">→</span>
+                        <div class="flow-node">
+                          <span class="flow-num">02</span>
+                          <strong>Cobros mixtos</strong>
+                          <span>Efectivo / digital</span>
+                        </div>
+                        <span class="flow-arrow" aria-hidden="true">→</span>
+                        <div class="flow-node">
+                          <span class="flow-num">03</span>
+                          <strong>Arqueo</strong>
+                          <span>Cruce por medio</span>
+                        </div>
+                        <span class="flow-arrow" aria-hidden="true">→</span>
+                        <div class="flow-node flow-node--accent">
+                          <span class="flow-num">04</span>
+                          <strong>Cierre</strong>
+                          <span>Historial trazable</span>
+                        </div>
                       </div>
                     </div>
 
-                    <div class="saas-panel">
-                      <div class="saas-panel-head">
-                        <span>Cola de barra &amp; cocina</span>
-                        <span id="nf-queue-count">4 abiertas</span>
+                    <div class="zone-grid">
+                      <div class="zone-card">
+                        <span class="zone-name">Rol Cajero</span>
+                        <p class="zone-desc">Apertura de turno, cobros divididos y comprobantes.</p>
                       </div>
-                      <div class="ticket-list" id="nf-tickets">
-                        <div class="ticket-item">
-                          <div>
-                            <span class="name">Mesa T-01 · 3× Negroni</span>
-                            <span class="sub">Barra central · hace 1 min</span>
-                          </div>
-                          <span class="ticket-badge">Preparando</span>
+                      <div class="zone-card">
+                        <span class="zone-name">Rol Supervisor</span>
+                        <p class="zone-desc">Aprobación de anulaciones, cortesías y arqueos.</p>
+                      </div>
+                      <div class="zone-card">
+                        <span class="zone-name">Rol Gerencia</span>
+                        <p class="zone-desc">Consolidado diario y trazabilidad por usuario.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Panel 3: Inventario y Sedes -->
+                  <div class="module-panel" data-module-panel="inventario" hidden>
+                    <div class="flow-section">
+                      <span class="flow-label">Control de stock basado en recetas</span>
+                      <div class="flow-steps">
+                        <div class="flow-node">
+                          <span class="flow-num">01</span>
+                          <strong>Venta</strong>
+                          <span>Orden cerrada</span>
                         </div>
-                        <div class="ticket-item">
-                          <div>
-                            <span class="name">Mesa M-02 · Tabla de carnes</span>
-                            <span class="sub">Cocina · hace 4 min</span>
-                          </div>
-                          <span class="ticket-badge ok">Lista</span>
+                        <span class="flow-arrow" aria-hidden="true">→</span>
+                        <div class="flow-node">
+                          <span class="flow-num">02</span>
+                          <strong>Descuento</strong>
+                          <span>Insumo por receta</span>
                         </div>
-                        <div class="ticket-item">
-                          <div>
-                            <span class="name">Ginebra London Dry</span>
-                            <span class="sub">Inventario · quedan 2 bot.</span>
-                          </div>
-                          <span class="ticket-badge alert">Stock bajo</span>
+                        <span class="flow-arrow" aria-hidden="true">→</span>
+                        <div class="flow-node">
+                          <span class="flow-num">03</span>
+                          <strong>Alerta mínimo</strong>
+                          <span>Aviso temprano</span>
                         </div>
-                        <div class="ticket-item">
-                          <div>
-                            <span class="name">Cierre de turno · Sede 1</span>
-                            <span class="sub">Arqueo sin diferencias</span>
-                          </div>
-                          <span class="ticket-badge ok">Conciliado</span>
+                        <span class="flow-arrow" aria-hidden="true">→</span>
+                        <div class="flow-node flow-node--accent">
+                          <span class="flow-num">04</span>
+                          <strong>Reposición</strong>
+                          <span>Entrada registrada</span>
                         </div>
                       </div>
+                    </div>
+
+                    <div class="arch-row">
+                      <div class="arch-box">Sede A<br><span>Operación independiente</span></div>
+                      <span class="flow-arrow" aria-hidden="true">+</span>
+                      <div class="arch-box">Sede B<br><span>Stock y caja propios</span></div>
+                      <span class="flow-arrow" aria-hidden="true">→</span>
+                      <div class="arch-box arch-box--accent">Panel central<br><span>Gestión unificada</span></div>
                     </div>
                   </div>
                 </div>
@@ -677,19 +737,18 @@
 
             <div class="noctua-info">
               <div class="project-meta">
-                <span class="project-index">05 / 05</span>
-                <span class="project-sector">Software a medida</span>
+                <span class="project-index">Software a medida</span>
+                <span class="project-sector">Bares y gastrobares</span>
               </div>
-              <span class="noctua-badge">Plataforma POS &amp; Operación Multi-Sede</span>
               <h3 class="project-title noctua-title">NoctuaFlow</h3>
               <p class="project-summary">
-                Sistema propio diseñado para bares, gastrobares y restaurantes con varias sedes. Centraliza pedidos, mesas, inventario crítico, comandas en tiempo real y cierre de caja desde un solo panel web.
+                Plataforma POS y operación multi-sede para gestionar mesas, comandas, caja e inventario desde un solo panel web.
               </p>
               <ul class="noctua-features">
-                <li>Pedidos y comandas en vivo</li>
-                <li>Control de mesas por sede</li>
-                <li>Alertas automáticas de stock</li>
-                <li>Arqueo y caja consolidada</li>
+                <li>Comandas por área en tiempo real</li>
+                <li>Control de mesas y zonas</li>
+                <li>Cierre y arqueo con roles</li>
+                <li>Inventario multi-sede por receta</li>
               </ul>
               <div class="project-actions noctua-actions">
                 <a
@@ -698,7 +757,6 @@
                   target="_blank"
                   rel="noopener noreferrer"
                   data-magnetic
-                  data-cursor="DEMO PRIVADA"
                 >
                   Solicitar demo privada
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
@@ -712,7 +770,7 @@
     </section>
 
     <!-- ==================================================================
-         4. Services (Interactive Editorial Accordion — Business Language)
+         4. Servicios — Acordeón Limpio
          ================================================================== -->
     <section class="section" id="servicios" aria-labelledby="servicios-title">
       <div class="container">
@@ -720,15 +778,11 @@
           <div class="services-intro reveal">
             <span class="eyebrow">Qué construimos</span>
             <h2 class="section-heading" id="servicios-title">
-              Soluciones claras para vender <em>mejor</em> y operar sin fricción.
+              Soluciones claras para <span class="title-accent">vender mejor</span>
             </h2>
-            <p class="section-lead">
-              Hablamos el idioma de tu negocio, no jerga de programador. Cada proyecto se diseña alrededor de una meta concreta: más reservas, más citas o menos trabajo manual.
-            </p>
           </div>
 
           <div class="service-list reveal">
-            <!-- 01 -->
             <div class="service-item is-open">
               <button class="service-trigger" type="button" aria-expanded="true" aria-controls="service-panel-1">
                 <span class="service-num">01</span>
@@ -739,20 +793,19 @@
                 <div class="service-panel-inner">
                   <div class="service-content">
                     <p>
-                      Páginas diseñadas desde cero para que tus clientes entiendan tu valor en segundos y puedan actuar sin esperar respuesta: motores de reserva, calculadoras de cuotas, catálogos dinámicos y formularios que realmente convierten.
+                      Páginas diseñadas desde cero con reservas, calculadoras, catálogos dinámicos y flujos pensados para convertir visitas en clientes.
                     </p>
                     <ul class="service-tags">
                       <li>Reservas directas</li>
                       <li>Calculadoras en vivo</li>
-                      <li>Diseño móvil impecable</li>
-                      <li>Multimoneda COP / USD</li>
+                      <li>Diseño móvil</li>
+                      <li>COP / USD</li>
                     </ul>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- 02 -->
             <div class="service-item">
               <button class="service-trigger" type="button" aria-expanded="false" aria-controls="service-panel-2">
                 <span class="service-num">02</span>
@@ -763,20 +816,19 @@
                 <div class="service-panel-inner">
                   <div class="service-content">
                     <p>
-                      Cuando las hojas de cálculo se quedan cortas, creamos paneles internos, portales de clientes, sistemas POS y herramientas a la medida de tu operación diaria. Accesibles desde cualquier dispositivo, con roles claros y métricas al instante.
+                      Paneles internos, portales de clientes y sistemas POS adaptados a tu operación diaria, con roles claros y acceso desde cualquier dispositivo.
                     </p>
                     <ul class="service-tags">
                       <li>Paneles internos</li>
                       <li>Portales de clientes</li>
                       <li>POS multi-sede</li>
-                      <li>Reportes en tiempo real</li>
+                      <li>Roles y permisos</li>
                     </ul>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- 03 -->
             <div class="service-item">
               <button class="service-trigger" type="button" aria-expanded="false" aria-controls="service-panel-3">
                 <span class="service-num">03</span>
@@ -787,20 +839,18 @@
                 <div class="service-panel-inner">
                   <div class="service-content">
                     <p>
-                      Reducimos tareas repetitivas conectando tu web con agendamiento, calificación inicial de prospectos, respuestas rápidas y seguimiento. Menos tiempo respondiendo las mismas cinco preguntas y más foco en cerrar ventas.
+                      Agendamiento automático, calificación inicial de prospectos y notificaciones conectadas para eliminar tareas repetitivas.
                     </p>
                     <ul class="service-tags">
-                      <li>Agendamiento automático</li>
-                      <li>Atención inicial inteligente</li>
-                      <li>Notificaciones a WhatsApp</li>
-                      <li>Flujos operativos</li>
+                      <li>Agendamiento</li>
+                      <li>Atención inicial</li>
+                      <li>Avisos por WhatsApp</li>
                     </ul>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- 04 -->
             <div class="service-item">
               <button class="service-trigger" type="button" aria-expanded="false" aria-controls="service-panel-4">
                 <span class="service-num">04</span>
@@ -811,13 +861,12 @@
                 <div class="service-panel-inner">
                   <div class="service-content">
                     <p>
-                      Si hoy dependes de una plantilla lenta o desactualizada, migramos tu marca a una web rápida, limpia y estructurada para aparecer en Google. Velocidad real en celulares, datos estructurados y medición lista desde el primer día.
+                      Salida de plantillas lentas hacia sitios rápidos, limpios y estructurados para posicionar en Google desde el primer día.
                     </p>
                     <ul class="service-tags">
-                      <li>Velocidad y Core Web Vitals</li>
-                      <li>SEO técnico e indexación</li>
-                      <li>Google Search Console</li>
-                      <li>Migración sin plantillas</li>
+                      <li>Core Web Vitals</li>
+                      <li>SEO técnico</li>
+                      <li>Search Console</li>
                     </ul>
                   </div>
                 </div>
@@ -829,17 +878,17 @@
     </section>
 
     <!-- ==================================================================
-         5. Process in 4 Phases — LIGHT EDITORIAL CONTRAST (#F4F3EF)
+         5. Proceso en 4 Fases — Contraste Claro (#F4F3EF)
          ================================================================== -->
     <section class="section section-light" id="proceso" aria-labelledby="proceso-title">
       <div class="container">
         <div class="reveal">
           <span class="eyebrow">Cómo trabajamos</span>
           <h2 class="section-heading" id="proceso-title">
-            Un proceso claro, sin <em>sorpresas</em> ni letra pequeña.
+            Un proceso claro, sin <span class="title-accent">sorpresas</span>
           </h2>
           <p class="section-lead">
-            Primero ves el rumbo real de tu marca en pantalla. Solo si te convence, arrancamos desarrollo con fechas y entregas definidas.
+            Primero ves el rumbo real de tu marca. Solo si te convence, iniciamos desarrollo.
           </p>
         </div>
 
@@ -851,7 +900,7 @@
             </div>
             <h3>Vista previa inicial sin anticipo</h3>
             <p>
-              Te presentamos un concepto visual de portada sin compromiso para validar la dirección estética, el tono y el enfoque comercial de tu marca.
+              Concepto visual de portada sin compromiso para validar dirección estética y enfoque.
             </p>
           </article>
 
@@ -862,10 +911,10 @@
             </div>
             <h3>Aprobación y ajustes a medida</h3>
             <p>
-              Al aprobar avanzar y definir los cambios propios de tu negocio, se realiza el 50% inicial para comenzar el desarrollo completo.
+              Definimos los cambios de tu negocio y se realiza el 50% inicial para iniciar desarrollo.
             </p>
             <p class="process-note">
-              En software o proyectos complejos acordamos un plan por hitos tras diagnóstico.
+              En software complejo acordamos un plan por hitos tras diagnóstico.
             </p>
           </article>
 
@@ -875,7 +924,7 @@
             </div>
             <h3>Desarrollo, SEO y pruebas reales</h3>
             <p>
-              Construimos la versión de escritorio y móvil con velocidad optimizada, estructura para Google y cada herramienta interactiva probada en dispositivos reales.
+              Versión escritorio y móvil con velocidad optimizada, estructura para Google y pruebas reales.
             </p>
           </article>
 
@@ -886,7 +935,7 @@
             </div>
             <h3>Entrega y publicación</h3>
             <p>
-              Conectamos el dominio a tu nombre, publicamos tu web en vivo, hacemos una capacitación breve y quedamos disponibles para acompañarte.
+              Dominio a tu nombre, publicación en vivo, capacitación breve y acompañamiento.
             </p>
           </article>
         </div>
@@ -894,7 +943,7 @@
     </section>
 
     <!-- ==================================================================
-         6. Behind the Studio (Founder)
+         6. Detrás del Estudio (Retrato Fundador)
          ================================================================== -->
     <section class="section" id="estudio" aria-labelledby="estudio-title">
       <div class="container">
@@ -923,7 +972,7 @@
             <p class="founder-role">Fundador e Ingeniero en Informática</p>
             <h2 class="founder-name" id="estudio-title">José Manuel Guerrero</h2>
             <p class="founder-bio">
-              Llevo 10 años en desarrollo digital construyendo webs, plataformas y sistemas en producción. Creé CreativStudio para que negocios en Colombia y Latinoamérica tengan un producto digital a la altura de lo que venden — con trato directo conmigo, sin intermediarios ni plantillas.
+              Llevo 10 años construyendo webs y sistemas en producción. Creé CreativStudio para que negocios en Colombia y Latinoamérica tengan un producto digital a la altura de lo que venden — con trato directo conmigo, sin intermediarios ni plantillas.
             </p>
 
             <div class="founder-facts">
@@ -946,26 +995,25 @@
     </section>
 
     <!-- ==================================================================
-         7. Interactive Project Configurator (NO PUBLIC PRICES — SCOPE + TIME)
+         7. Configurador Interactivo (Sin precios públicos — Solo alcance + tiempo)
          ================================================================== -->
     <section class="section" id="cotizador" aria-labelledby="cotizador-title">
       <div class="container">
         <div class="reveal">
           <span class="eyebrow">Configurador de alcance</span>
           <h2 class="section-heading" id="cotizador-title">
-            Calcula el <em>alcance</em> y tiempo de tu proyecto.
+            Calcula el <span class="title-accent">alcance y tiempo</span> de tu proyecto
           </h2>
           <p class="section-lead">
-            Selecciona tu sector, el tipo de solución y las funciones que necesitas. Armamos el resumen listo para enviarnos por WhatsApp y responderte con una propuesta clara.
+            Elige sector, tipo de proyecto y extras. Enviamos el resumen listo por WhatsApp.
           </p>
         </div>
 
         <div class="config-layout reveal">
           <div class="config-steps">
-            <!-- Step 1: Sector -->
-            <div class="config-step-card">
+            <div class="config-step-card" data-spotlight>
               <div class="config-step-head">
-                <h3>1. ¿En qué sector opera tu negocio?</h3>
+                <h3>1. Sector de tu negocio</h3>
                 <span class="step-code">PASO 01 / 03</span>
               </div>
               <div class="chip-grid" role="group" aria-label="Selecciona tu sector">
@@ -979,38 +1027,36 @@
               </div>
             </div>
 
-            <!-- Step 2: Project Type -->
-            <div class="config-step-card">
+            <div class="config-step-card" data-spotlight>
               <div class="config-step-head">
-                <h3>2. ¿Qué tipo de proyecto necesitas?</h3>
+                <h3>2. Tipo de proyecto</h3>
                 <span class="step-code">PASO 02 / 03</span>
               </div>
               <div class="type-grid" role="group" aria-label="Selecciona el tipo de proyecto">
                 <button class="type-card" type="button" data-type="landing" data-label="Landing de alto impacto" data-min="5" data-max="7" aria-pressed="false">
                   <span class="type-title">Landing de alto impacto</span>
                   <span class="type-time">5 a 7 días hábiles</span>
-                  <span class="type-desc">Una sola página persuasiva para lanzar una campaña, servicio o marca personal.</span>
+                  <span class="type-desc">Página única enfocada en conversión y campañas.</span>
                 </button>
                 <button class="type-card is-selected" type="button" data-type="interactiva" data-label="Web interactiva (reservas, calculadoras, flujos)" data-min="10" data-max="15" aria-pressed="true">
                   <span class="type-title">Web interactiva</span>
                   <span class="type-time">10 a 15 días hábiles</span>
-                  <span class="type-desc">Incluye reservas, calculadoras, filtros o flujos pensados para convertir visitas.</span>
+                  <span class="type-desc">Reservas, calculadoras, filtros o flujos a medida.</span>
                 </button>
                 <button class="type-card" type="button" data-type="multipagina" data-label="Sitio multipágina completo" data-min="15" data-max="20" aria-pressed="false">
                   <span class="type-title">Sitio multipágina completo</span>
                   <span class="type-time">15 a 20 días hábiles</span>
-                  <span class="type-desc">Arquitectura amplia con varias secciones, páginas de servicio y enfoque SEO.</span>
+                  <span class="type-desc">Múltiples páginas de servicio y estructura SEO.</span>
                 </button>
                 <button class="type-card" type="button" data-type="software" data-label="Software / sistema a medida" data-min="20" data-max="40" aria-pressed="false">
                   <span class="type-title">Software / sistema a medida</span>
                   <span class="type-time">4 a 8 semanas · por entregas</span>
-                  <span class="type-desc">Paneles internos, POS, portales de clientes o herramientas operativas propias.</span>
+                  <span class="type-desc">Paneles internos, POS y herramientas operativas.</span>
                 </button>
               </div>
             </div>
 
-            <!-- Step 3: Optional Extras -->
-            <div class="config-step-card">
+            <div class="config-step-card" data-spotlight>
               <div class="config-step-head">
                 <h3>3. Extras opcionales</h3>
                 <span class="step-code">PASO 03 / 03</span>
@@ -1069,8 +1115,7 @@
             </div>
           </div>
 
-          <!-- Live Result Panel (NO PRICES) -->
-          <aside class="config-summary" aria-label="Resumen estimado del proyecto">
+          <aside class="config-summary" data-spotlight aria-label="Resumen estimado del proyecto">
             <span class="summary-eyebrow">Resumen en vivo</span>
 
             <div class="summary-time-box">
@@ -1110,7 +1155,6 @@
               target="_blank"
               rel="noopener noreferrer"
               data-magnetic
-              data-cursor="WHATSAPP ↗"
             >
               Enviar mi resumen por WhatsApp
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
@@ -1121,7 +1165,7 @@
     </section>
 
     <!-- ==================================================================
-         8. FAQ (<details> native indexable)
+         8. FAQ (<details> nativo indexable)
          ================================================================== -->
     <section class="section" id="faq" aria-labelledby="faq-title">
       <div class="container">
@@ -1129,11 +1173,8 @@
           <div class="reveal">
             <span class="eyebrow">Preguntas frecuentes</span>
             <h2 class="section-heading" id="faq-title">
-              Dudas claras antes de <em>empezar</em>.
+              Dudas claras antes de <span class="title-accent">empezar</span>
             </h2>
-            <p class="section-lead">
-              Las respuestas que más nos piden dueños de negocio antes de dar el paso hacia una web o sistema a medida.
-            </p>
           </div>
 
           <div class="faq-list reveal">
@@ -1143,7 +1184,7 @@
                 <span class="faq-plus" aria-hidden="true"></span>
               </summary>
               <div class="faq-answer">
-                Primero te mostramos una vista previa visual de portada sin anticipo ni compromiso para validar el estilo y enfoque de tu marca. Si decides avanzar, acordamos los ajustes a medida y se realiza el 50% inicial para iniciar el desarrollo; el 50% restante se paga al momento de entregar y publicar tu sitio en vivo. En software o sistemas complejos definimos un plan por hitos tras el diagnóstico inicial.
+                Mostramos una portada inicial sin anticipo para validar dirección. Si apruebas avanzar, se paga el 50% para iniciar desarrollo y el 50% restante al publicar. En software complejo acordamos hitos tras diagnóstico.
               </div>
             </details>
 
@@ -1153,7 +1194,7 @@
                 <span class="faq-plus" aria-hidden="true"></span>
               </summary>
               <div class="faq-answer">
-                Dependen del alcance real: una landing de alto impacto toma de 5 a 7 días hábiles, una web interactiva entre 10 y 15 días hábiles, un sitio multipágina de 15 a 20 días hábiles y un software a medida entre 4 y 8 semanas por entregas. El plazo empieza a contar desde la aprobación de la vista previa inicial y la entrega de tu material.
+                Landing: 5 a 7 días hábiles. Web interactiva: 10 a 15 días. Multipágina: 15 a 20 días. Software a medida: 4 a 8 semanas por entregas. El plazo inicia al aprobar la vista previa y recibir tu material.
               </div>
             </details>
 
@@ -1163,27 +1204,27 @@
                 <span class="faq-plus" aria-hidden="true"></span>
               </summary>
               <div class="faq-answer">
-                Sí, al 100%. No usamos plataformas cerradas que te aten a una mensualidad eterna ni retenemos tus accesos. Al finalizar el proyecto, tanto el dominio como el repositorio del código y los archivos de diseño quedan bajo tu titularidad.
+                Sí, 100%. No usamos plataformas cerradas ni ataduras mensuales. Al finalizar, el dominio, el código y los archivos quedan bajo tu titularidad.
               </div>
             </details>
 
             <details class="faq-item">
               <summary>
-                <span>¿Trabajan con negocios fuera de Bucaramanga o fuera de Colombia?</span>
+                <span>¿Trabajan fuera de Bucaramanga o fuera de Colombia?</span>
                 <span class="faq-plus" aria-hidden="true"></span>
               </summary>
               <div class="faq-answer">
-                Sí. Aunque nuestra base está en Bucaramanga, Colombia, trabajamos de forma remota con empresas en Bogotá, Medellín, Cali, Barranquilla y otros países de Latinoamérica. Todo el proceso fluye por WhatsApp y videollamadas breves, con soporte multimoneda en COP o USD cuando el proyecto lo requiere.
+                Sí. Trabajamos de forma remota con empresas en toda Colombia y Latinoamérica por WhatsApp y videollamadas breves, con soporte multimoneda en COP o USD.
               </div>
             </details>
 
             <details class="faq-item">
               <summary>
-                <span>¿Puedo pedir cambios o actualizaciones después de publicar?</span>
+                <span>¿Puedo pedir cambios después de publicar?</span>
                 <span class="faq-plus" aria-hidden="true"></span>
               </summary>
               <div class="faq-answer">
-                Claro. Te entregamos una capacitación breve para que entiendas cómo funciona tu web y dejamos acompañamiento para ajustes puntuales. Si luego necesitas nuevas secciones, automatizaciones o mejoras SEO, podemos cotizarlas por módulo sin tener que rehacer todo desde cero.
+                Claro. Entregamos capacitación breve y acompañamiento inicial. Si luego requieres nuevos módulos, automatizaciones o SEO adicional, los cotizamos por separado.
               </div>
             </details>
           </div>
@@ -1193,13 +1234,13 @@
   </main>
 
   <!-- ====================================================================
-       9. Monumental Footer
+       9. Footer Limpio con Wordmark Completo
        ==================================================================== -->
   <footer class="site-footer" id="contacto">
     <div class="container">
       <div class="footer-top reveal">
         <h2 class="footer-heading">
-          Hagamos que tu marca se sienta <em>imposible</em> de ignorar.
+          Hagamos que tu marca se sienta <span class="title-accent">imposible de ignorar</span>
         </h2>
 
         <div class="footer-cta-col">
@@ -1209,7 +1250,6 @@
             target="_blank"
             rel="noopener noreferrer"
             data-magnetic
-            data-cursor="ESCRIBIR"
           >
             Hablar por WhatsApp
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
@@ -1220,13 +1260,13 @@
 
       <div class="footer-grid">
         <div class="footer-col">
-          <h4>Ubicación y cobertura</h4>
+          <h4>Cobertura</h4>
           <p>Bucaramanga, Colombia</p>
           <p>Proyectos remotos en Colombia y LATAM</p>
         </div>
 
         <div class="footer-col">
-          <h4>Contacto directo</h4>
+          <h4>Contacto</h4>
           <ul class="footer-links-list">
             <li><a href="https://wa.me/573208246257" target="_blank" rel="noopener noreferrer">WhatsApp · +57 320 824 6257</a></li>
             <li><a href="mailto:josemanuelguerreroduarte@gmail.com">josemanuelguerreroduarte@gmail.com</a></li>
@@ -1239,8 +1279,8 @@
           <ul class="footer-links-list">
             <li><a href="#proyectos">Proyectos en vivo</a></li>
             <li><a href="#servicios">Servicios</a></li>
-            <li><a href="#proceso">Proceso de trabajo</a></li>
-            <li><a href="#cotizador">Configurador de alcance</a></li>
+            <li><a href="#proceso">Proceso</a></li>
+            <li><a href="#cotizador">Configurador</a></li>
           </ul>
         </div>
       </div>
@@ -1262,7 +1302,7 @@
   <!-- Shared Dialog Backdrop -->
   <div class="backdrop" id="backdrop" aria-hidden="true"></div>
 
-  <!-- Slide-Over Case Study Drawer -->
+  <!-- Slide-Over Case Study Drawer (z-index: 9999) -->
   <aside class="case-drawer" id="case-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
     <div class="drawer-header">
       <span class="drawer-meta-code" id="drawer-code">CASO 01 / 04</span>
@@ -1273,8 +1313,8 @@
 
     <div class="drawer-scroll">
       <div>
-        <h2 class="drawer-title" id="drawer-title">Título del proyecto</h2>
-        <p class="drawer-sector" id="drawer-sector">Sector</p>
+        <h2 class="drawer-title" id="drawer-title">ALISO Glamping</h2>
+        <p class="drawer-sector" id="drawer-sector">Hotelería y Turismo</p>
       </div>
 
       <div class="drawer-shots">
