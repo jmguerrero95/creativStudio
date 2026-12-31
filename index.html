@@ -29,6 +29,7 @@
 
   <!-- Icons & Manifest -->
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/icon-192.png">
   <link rel="manifest" href="site.webmanifest">
 
@@ -175,12 +176,7 @@
   <header class="site-header" id="site-header">
     <div class="container header-inner">
       <a class="brand" href="#inicio" aria-label="CreativStudio — Inicio">
-        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <rect width="64" height="64" rx="14" fill="#0D0E12"/>
-          <path d="M36 20H21C17.686 20 15 22.686 15 26V38C15 41.314 17.686 44 21 44H36" stroke="#FFFFFF" stroke-width="5" stroke-linecap="square"/>
-          <circle cx="44.5" cy="24.5" r="5" fill="#E5482B"/>
-          <path d="M32 34H49" stroke="#FFFFFF" stroke-width="5" stroke-linecap="square"/>
-        </svg>
+        <img class="brand-mark" src="assets/img/logo-mark.webp" alt="" width="34" height="34" decoding="async">
         <span class="brand-name">CreativStudio</span>
       </a>
 
@@ -235,8 +231,8 @@
             </div>
           </div>
 
-          <div class="hero-sculpture-wrap" aria-hidden="true">
-            <canvas id="hero-sculpture" width="520" height="440"></canvas>
+          <div class="hero-sculpture-wrap">
+            <canvas id="hero-logo-motion" width="540" height="440" role="img" aria-label="Emblema animado de CreativStudio" title="Haz clic para activar el pulso"></canvas>
           </div>
         </div>
 
@@ -343,35 +339,42 @@
       <div class="container">
         <div class="noctua-banner reveal">
           <div class="noctua-content">
-            <span class="noctua-kicker">Software propio · Demo privada</span>
+            <span class="noctua-kicker">Software propio · En producción</span>
             <h2 class="noctua-title" id="software-title">NoctuaFlow</h2>
             <p class="noctua-lead">
-              Sistema POS y operación multi-sede para bares y gastrobares. Comandas, caja e inventario en una sola plataforma web.
+              Plataforma POS y operación multi-sede real construida para bares, discotecas y gastrobares: ventas, mesas, taquilla QR y administración central.
             </p>
 
-            <div class="noctua-tabs" role="group" aria-label="Explorar módulos de NoctuaFlow">
-              <button class="noctua-tab is-active" type="button" data-module="mesas" aria-pressed="true">Mesas y Comandas</button>
-              <button class="noctua-tab" type="button" data-module="caja" aria-pressed="false">Caja y Turnos</button>
-              <button class="noctua-tab" type="button" data-module="inventario" aria-pressed="false">Inventario y Sedes</button>
+            <div class="noctua-tabs" role="group" aria-label="Explorar módulos reales de NoctuaFlow">
+              <button class="noctua-tab is-active" type="button" data-module="dashboard" aria-pressed="true">Panel</button>
+              <button class="noctua-tab" type="button" data-module="mesas" aria-pressed="false">Mesas</button>
+              <button class="noctua-tab" type="button" data-module="taquilla" aria-pressed="false">Taquilla QR</button>
+              <button class="noctua-tab" type="button" data-module="admin" aria-pressed="false">Multi-Sede</button>
             </div>
 
             <div class="noctua-flows">
-              <div class="noctua-panel" data-module-panel="mesas">
-                <div class="nflow-step"><span>01</span><strong>Toma en mesa</strong> · Pedido asignado por zona sin papel.</div>
-                <div class="nflow-step"><span>02</span><strong>Enrutamiento</strong> · Barra y cocina reciben solo lo suyo.</div>
-                <div class="nflow-step"><span>03</span><strong>Despacho</strong> · Estado claro hasta cerrar la cuenta.</div>
+              <div class="noctua-panel" data-module-panel="dashboard">
+                <div class="nflow-step"><span>01</span><strong>Panel del dueño</strong> · Ventas netas, utilidad bruta y costo COGS del turno.</div>
+                <div class="nflow-step"><span>02</span><strong>Recaudo real</strong> · Desglose por efectivo, Nequi, datáfono y covers.</div>
+                <div class="nflow-step"><span>03</span><strong>Top productos</strong> · Ranking y curva horaria para decidir compras.</div>
               </div>
 
-              <div class="noctua-panel" data-module-panel="caja" hidden>
-                <div class="nflow-step"><span>01</span><strong>Apertura</strong> · Base inicial y responsable del turno.</div>
-                <div class="nflow-step"><span>02</span><strong>Cobros mixtos</strong> · Efectivo, tarjeta o transferencia.</div>
-                <div class="nflow-step"><span>03</span><strong>Arqueo y cierre</strong> · Historial trazable por rol.</div>
+              <div class="noctua-panel" data-module-panel="mesas" hidden>
+                <div class="nflow-step"><span>01</span><strong>Salón y barra</strong> · Zonas Salón Principal, Barra y VIP con plano 2D.</div>
+                <div class="nflow-step"><span>02</span><strong>Cuentas abiertas</strong> · Unión de mesas y botón de Barra Rápida.</div>
+                <div class="nflow-step"><span>03</span><strong>KDS en vivo</strong> · Comandas enviadas al instante con alertas sonoras.</div>
               </div>
 
-              <div class="noctua-panel" data-module-panel="inventario" hidden>
-                <div class="nflow-step"><span>01</span><strong>Por receta</strong> · Cada venta descuenta sus insumos.</div>
-                <div class="nflow-step"><span>02</span><strong>Alertas</strong> · Aviso antes de agotar productos clave.</div>
-                <div class="nflow-step"><span>03</span><strong>Multi-sede</strong> · Stock independiente, control central.</div>
+              <div class="noctua-panel" data-module-panel="taquilla" hidden>
+                <div class="nflow-step"><span>01</span><strong>Cover con QR</strong> · Entradas consumibles únicas válidas en barra y palcos.</div>
+                <div class="nflow-step"><span>02</span><strong>Control de aforo</strong> · Contador rápido de ingreso y promotores RRPP.</div>
+                <div class="nflow-step"><span>03</span><strong>PDF instantáneo</strong> · Emisión y validación directa de cada pase QR.</div>
+              </div>
+
+              <div class="noctua-panel" data-module-panel="admin" hidden>
+                <div class="nflow-step"><span>01</span><strong>Consola central</strong> · Locales, planes, módulos activos y franquicias.</div>
+                <div class="nflow-step"><span>02</span><strong>Control por sede</strong> · Credenciales, estado de suscripción y límites.</div>
+                <div class="nflow-step"><span>03</span><strong>Escalable</strong> · Listo para cadenas multi-sede en todo el país.</div>
               </div>
             </div>
 
@@ -385,8 +388,14 @@
             </div>
           </div>
 
-          <div class="noctua-sculpture-wrap" aria-hidden="true">
-            <canvas id="noctua-sculpture" width="560" height="480"></canvas>
+          <div class="noctua-stage">
+            <div class="noctua-screen">
+              <img class="noctua-shot is-active" data-module-shot="dashboard" src="assets/img/projects/noctuaflow-dashboard.webp" alt="Captura real del Panel del Dueño en NoctuaFlow con ventas netas, utilidad bruta y top productos" width="1440" height="900" loading="lazy">
+              <img class="noctua-shot" data-module-shot="mesas" src="assets/img/projects/noctuaflow-mesas.webp" alt="Captura real del módulo de Salón y Barra en NoctuaFlow con mesas por zona y cuentas abiertas" width="1440" height="900" loading="lazy">
+              <img class="noctua-shot" data-module-shot="taquilla" src="assets/img/projects/noctuaflow-taquilla.webp" alt="Captura real de Taquilla Express y Cover Consumible QR en NoctuaFlow" width="1440" height="900" loading="lazy">
+              <img class="noctua-shot" data-module-shot="admin" src="assets/img/projects/noctuaflow-admin.webp" alt="Captura real de la consola Multi-Sede y Franquicias de NoctuaFlow" width="1440" height="900" loading="lazy">
+            </div>
+            <span class="noctua-stage-caption">Capturas reales del sistema en entorno de prueba · Demo completa bajo solicitud</span>
           </div>
         </div>
       </div>
@@ -775,12 +784,7 @@
       <div class="footer-directory">
         <div class="footer-col">
           <a class="brand brand--dark" href="#inicio" aria-label="CreativStudio — Inicio">
-            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <rect width="64" height="64" rx="14" fill="#FFFFFF"/>
-              <path d="M36 20H21C17.686 20 15 22.686 15 26V38C15 41.314 17.686 44 21 44H36" stroke="#0D0E12" stroke-width="5" stroke-linecap="square"/>
-              <circle cx="44.5" cy="24.5" r="5" fill="#E5482B"/>
-              <path d="M32 34H49" stroke="#0D0E12" stroke-width="5" stroke-linecap="square"/>
-            </svg>
+            <img class="brand-mark" src="assets/img/logo-mark.webp" alt="" width="34" height="34" decoding="async">
             <span class="brand-name">CreativStudio</span>
           </a>
           <p class="footer-location">

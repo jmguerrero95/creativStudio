@@ -93,315 +93,320 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Tactile 3D Ceramic Hero Sculpture (#hero-sculpture)
-        Studio-lit matte off-white disc + orbiting coral / cobalt / obsidian spheres
+     4. Creative 60fps Animated 3D Brand Logo (#hero-logo-motion)
+        Real CreativStudio emblem: extruded obsidian < > brackets +
+        16-facet low-poly amber/gold crystal star + electric cyan lightning bolt
+        + orbiting 3D diamond sparks + click/tap spring pulse
      ------------------------------------------------------------------------ */
-  const heroCanvas = document.getElementById('hero-sculpture');
-  if (heroCanvas && heroCanvas.getContext) {
-    const ctx = heroCanvas.getContext('2d');
-    const wrap = heroCanvas.parentElement;
-    let w = 520, h = 440, dpr = 1;
+  const logoCanvas = document.getElementById('hero-logo-motion');
+  if (logoCanvas && logoCanvas.getContext) {
+    const ctx = logoCanvas.getContext('2d');
+    const wrap = logoCanvas.parentElement;
+    let w = 540, h = 440, dpr = 1;
+    let t = 0.8;
     let pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-    let t = 0.6;
+    let hovered = false;
+    let hoverMix = 0;
+    let pulse = 0;
     let visible = true;
     let raf = null;
 
-    function sizeHeroCanvas() {
+    function sizeLogoCanvas() {
       const rect = wrap.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = Math.max(200, Math.round(rect.width));
+      w = Math.max(220, Math.round(rect.width));
       h = Math.max(180, Math.round(rect.height));
-      heroCanvas.width = w * dpr;
-      heroCanvas.height = h * dpr;
+      logoCanvas.width = w * dpr;
+      logoCanvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawSculpture();
+      drawLogo();
     }
 
-    function drawSphere(cx, cy, r, palette) {
-      const g = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.36, r * 0.08, cx, cy, r);
-      g.addColorStop(0, palette.hi);
-      g.addColorStop(0.55, palette.mid);
-      g.addColorStop(1, palette.lo);
-      ctx.fillStyle = g;
+    // 3D rotation helper around Y (yaw) and X (pitch)
+    function rot3(p, yaw, pitch) {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cx = Math.cos(pitch), sx = Math.sin(pitch);
+      const x1 = p[0] * cy + p[2] * sy;
+      const z1 = -p[0] * sy + p[2] * cy;
+      const y2 = p[1] * cx - z1 * sx;
+      const z2 = p[1] * sx + z1 * cx;
+      return [x1, y2, z2];
+    }
+
+    function proj(p, cx, cy, unit) {
+      const persp = 4.8 / (4.8 - p[2] * 0.55);
+      return [cx + p[0] * unit * persp, cy + p[1] * unit * persp, p[2]];
+    }
+
+    function normalize3(v) {
+      const len = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0] / len, v[1] / len, v[2] / len];
+    }
+
+    function drawPoly(pts, fill, stroke, lw = 0.6) {
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = fill;
       ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      }
     }
 
-    function drawSculpture() {
+    // Draw extruded 3D bracket (< or >) faithful to user's real emblem
+    function drawBracket(dir, spread, yaw, pitch, cx, cy, unit, depth) {
+      // Base polygon for right bracket ">" (mirror X by dir = -1 for "<")
+      const basePts = [
+        [0.46 + spread, -0.58],
+        [0.80 + spread, -0.58],
+        [1.46 + spread, 0.0],
+        [0.80 + spread, 0.58],
+        [0.46 + spread, 0.58],
+        [1.04 + spread, 0.0],
+      ].map(([x, y]) => [x * dir, y]);
+
+      const front = basePts.map(([x, y]) => proj(rot3([x, y, depth], yaw, pitch), cx, cy, unit));
+      const back = basePts.map(([x, y]) => proj(rot3([x, y, -depth], yaw, pitch), cx, cy, unit));
+
+      // Extruded side faces
+      for (let i = 0; i < basePts.length; i++) {
+        const j = (i + 1) % basePts.length;
+        const sideZ = (front[i][2] + back[j][2]) * 0.5;
+        const shade = sideZ > 0 ? '#242938' : '#181C26';
+        drawPoly([front[i], front[j], back[j], back[i]], shade, 'rgba(255,255,255,0.06)', 0.5);
+      }
+
+      // Main obsidian front face with subtle satin gradient
+      const xs = front.map((p) => p[0]);
+      const ys = front.map((p) => p[1]);
+      const g = ctx.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+      g.addColorStop(0, '#1B1E26');
+      g.addColorStop(0.55, '#0D0E12');
+      g.addColorStop(1, '#1E2330');
+      drawPoly(front, g, 'rgba(255,255,255,0.14)', 0.8);
+    }
+
+    // Build 3D low-poly 4-point faceted crystal star matching the logo
+    function drawCrystalStar(cx, cy, unit, yaw, pitch, liftY, pulseGlow) {
+      const rTip = 0.98;
+      const rMid = 0.34;
+      const rSide = 0.84;
+      const zPeak = 0.36;
+      const ring = [
+        [0, -rTip, 0],
+        [rMid * 0.82, -rMid * 0.82, 0.04],
+        [rSide, 0, 0],
+        [rMid * 0.82, rMid * 0.82, 0.04],
+        [0, rTip, 0],
+        [-rMid * 0.82, rMid * 0.82, 0.04],
+        [-rSide, 0, 0],
+        [-rMid * 0.82, -rMid * 0.82, 0.04],
+      ];
+      const apexF = [0, 0, zPeak];
+      const apexB = [0, 0, -zPeak * 0.72];
+
+      const light = normalize3([-0.42 + Math.sin(t * 0.9) * 0.32, -0.58 + Math.cos(t * 0.7) * 0.16, 0.78]);
+      const rRing = ring.map((p) => {
+        const r = rot3(p, yaw, pitch);
+        return [r[0], r[1] + liftY, r[2]];
+      });
+      const rApexF = (() => { const r = rot3(apexF, yaw, pitch); return [r[0], r[1] + liftY, r[2]]; })();
+      const rApexB = (() => { const r = rot3(apexB, yaw, pitch); return [r[0], r[1] + liftY, r[2]]; })();
+
+      // Soft crystal warmth halo on pure white canvas
+      const halo = ctx.createRadialGradient(cx, cy + liftY * unit, unit * 0.15, cx, cy + liftY * unit, unit * 1.15);
+      halo.addColorStop(0, `rgba(255, 140, 0, ${(0.18 + pulseGlow * 0.16).toFixed(3)})`);
+      halo.addColorStop(0.55, `rgba(0, 229, 255, ${(0.06 + pulseGlow * 0.1).toFixed(3)})`);
+      halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy + liftY * unit, unit * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      const faces = [];
+      for (let i = 0; i < 8; i++) {
+        const j = (i + 1) % 8;
+        faces.push([rApexF, rRing[i], rRing[j], i, true]);
+        faces.push([rApexB, rRing[j], rRing[i], i, false]);
+      }
+
+      const shaded = faces.map(([a, b, c, idx, isFront]) => {
+        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+        const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+        const nx = uy * vz - uz * vy;
+        const ny = uz * vx - ux * vz;
+        const nz = ux * vy - uy * vx;
+        const n = normalize3([nx, ny, nz]);
+        const dot = Math.max(0, n[0] * light[0] + n[1] * light[1] + n[2] * light[2]);
+        const spec = Math.pow(Math.max(0, dot), 6) * 0.35 + pulseGlow * 0.25;
+        const depth = (a[2] + b[2] + c[2]) / 3;
+        return { pts: [proj(a, cx, cy, unit), proj(b, cx, cy, unit), proj(c, cx, cy, unit)], dot, spec, depth, idx, isFront };
+      }).sort((f1, f2) => f1.depth - f2.depth);
+
+      shaded.forEach((f) => {
+        if (f.pts[0][2] < -0.5 && !f.isFront) return;
+        const l = Math.min(1, 0.36 + f.dot * 0.62 + f.spec);
+        // Faceted palette faithful to the user's real orange-amber crystal
+        const r = Math.round(218 + l * 37);
+        const g = Math.round(74 + l * 145 + (f.idx % 2 === 0 ? 18 : -8));
+        const b = Math.round(6 + Math.pow(l, 2.2) * 95);
+        const color = `rgb(${Math.min(255, r)},${Math.min(238, Math.max(40, g))},${Math.min(120, b)})`;
+        drawPoly(f.pts, color, 'rgba(255, 224, 150, 0.24)', 0.65);
+      });
+
+      // Signature diagonal electric cyan lightning bolt cutting through the crystal
+      const bolt3 = [
+        [0.26, -0.44, zPeak * 0.88],
+        [-0.22, 0.04, zPeak * 1.02],
+        [0.01, 0.04, zPeak * 1.06],
+        [-0.14, 0.48, zPeak * 0.84],
+        [0.28, -0.06, zPeak * 1.0],
+        [0.06, -0.06, zPeak * 1.05],
+      ].map((p) => {
+        const r = rot3(p, yaw, pitch);
+        return proj([r[0], r[1] + liftY, r[2]], cx, cy, unit);
+      });
+
+      ctx.save();
+      ctx.shadowColor = '#00E5FF';
+      ctx.shadowBlur = 14 + pulseGlow * 18;
+      const sweep = (Math.sin(t * 2.2) + 1) * 0.5;
+      const boltG = ctx.createLinearGradient(bolt3[0][0], bolt3[0][1], bolt3[3][0], bolt3[3][1]);
+      boltG.addColorStop(0, '#00C8F5');
+      boltG.addColorStop(Math.max(0.05, Math.min(0.95, sweep)), '#E0FFFF');
+      boltG.addColorStop(1, '#00B8E6');
+      drawPoly(bolt3, boltG, 'rgba(255,255,255,0.75)', 0.7);
+      ctx.restore();
+    }
+
+    function drawSpark(x, y, size, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, y - size);
+      ctx.lineTo(x + size * 0.65, y);
+      ctx.lineTo(x, y + size);
+      ctx.lineTo(x - size * 0.65, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLogo() {
       ctx.clearRect(0, 0, w, h);
       const cx = w * 0.5;
-      const cy = h * 0.5;
-      const R = Math.min(w, h) * 0.37;
+      const cy = h * 0.49;
+      const unit = Math.min(w, h) * 0.31;
 
-      // Soft ambient ground shadow
-      const shGrad = ctx.createRadialGradient(cx + 12, cy + R * 0.98, 4, cx + 12, cy + R * 0.98, R * 0.92);
-      shGrad.addColorStop(0, 'rgba(13, 14, 18, 0.08)');
-      shGrad.addColorStop(1, 'rgba(13, 14, 18, 0)');
-      ctx.fillStyle = shGrad;
+      const yaw = pointer.x * 0.34 + Math.sin(t * 0.62) * 0.16;
+      const pitch = pointer.y * 0.24 + Math.cos(t * 0.48) * 0.09;
+      const liftY = Math.sin(t * 1.15) * 0.045;
+      const breathe = (Math.sin(t * 1.1) + 1) * 0.025;
+      const spread = breathe + hoverMix * 0.11 + pulse * 0.22;
+
+      // Grounded soft studio shadow on pure white
+      const shY = cy + unit * 1.24;
+      const shW = unit * (1.28 + spread * 0.3 - liftY * 0.5);
+      const shG = ctx.createRadialGradient(cx, shY, 4, cx, shY, shW);
+      shG.addColorStop(0, 'rgba(13, 14, 18, 0.11)');
+      shG.addColorStop(0.6, 'rgba(13, 14, 18, 0.03)');
+      shG.addColorStop(1, 'rgba(13, 14, 18, 0)');
+      ctx.fillStyle = shG;
       ctx.beginPath();
-      ctx.ellipse(cx + 12, cy + R * 0.98, R * 0.9, R * 0.16, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, shY, shW, unit * 0.15, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Dynamic 3D rotation driven gently by time & pointer
-      const yaw = -0.35 + pointer.x * 0.42 + Math.sin(t * 0.5) * 0.12;
-      const pitch = 0.22 + pointer.y * 0.32 + Math.cos(t * 0.42) * 0.08;
-
-      const orbiters = [
-        { angle: t * 0.85 + 0.5, rad: R * 1.18, yOff: -R * 0.44, r: R * 0.18, pal: { hi: '#FF8A65', mid: '#E5482B', lo: '#9E2311' } },
-        { angle: t * 0.72 + 2.65, rad: R * 1.15, yOff: R * 0.42, r: R * 0.145, pal: { hi: '#8EA8FF', mid: '#3B5BDB', lo: '#1D2F87' } },
-        { angle: t * 0.62 + 4.8, rad: R * 1.08, yOff: -R * 0.06, r: R * 0.095, pal: { hi: '#525866', mid: '#1D2028', lo: '#090A0D' } },
-      ].map((o) => {
-        const x3 = Math.cos(o.angle) * o.rad;
-        const z3 = Math.sin(o.angle) * o.rad;
-        const y3 = o.yOff + Math.sin(o.angle * 1.3) * (R * 0.16);
-        const rx = x3 * Math.cos(yaw) - z3 * Math.sin(yaw);
-        const rz = x3 * Math.sin(yaw) + z3 * Math.cos(yaw);
-        const ry = y3 * Math.cos(pitch) - rz * Math.sin(pitch);
-        const depth = y3 * Math.sin(pitch) + rz * Math.cos(pitch);
-        const scale = 1 + depth / (R * 4.5);
-        return { sx: cx + rx, sy: cy + ry, sr: o.r * scale, depth, pal: o.pal };
-      });
-
-      // Back spheres
-      orbiters.filter((o) => o.depth < 0).sort((a, b) => a.depth - b.depth).forEach((o) => {
-        drawSphere(o.sx, o.sy, o.sr, o.pal);
-      });
-
-      // Tilted matte-ceramic sculptural disc
+      // Delicate editorial orbital ring
       ctx.save();
-      ctx.translate(cx + pointer.x * 10, cy + pointer.y * 8);
-      ctx.rotate(-0.28 + pointer.x * 0.14);
-
-      // Outer chamfer rim (gives real 3D thickness)
-      const rimGrad = ctx.createLinearGradient(-R, -R, R, R);
-      rimGrad.addColorStop(0, '#E8E9EE');
-      rimGrad.addColorStop(0.55, '#F4F5F8');
-      rimGrad.addColorStop(1, '#D3D6DF');
-      ctx.fillStyle = rimGrad;
-      ctx.beginPath();
-      ctx.ellipse(R * 0.12, 0, R * 0.88, R * 0.96, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Main front ceramic face
-      const faceGrad = ctx.createRadialGradient(-R * 0.34, -R * 0.36, R * 0.08, 0, 0, R * 1.05);
-      faceGrad.addColorStop(0, '#FFFFFF');
-      faceGrad.addColorStop(0.58, '#F6F7FA');
-      faceGrad.addColorStop(1, '#E2E4EC');
-      ctx.fillStyle = faceGrad;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, R * 0.84, R * 0.95, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Inner sculpted concave dish
-      const dishGrad = ctx.createLinearGradient(-R * 0.5, -R * 0.5, R * 0.55, R * 0.65);
-      dishGrad.addColorStop(0, '#E4E6EE');
-      dishGrad.addColorStop(0.5, '#F2F3F7');
-      dishGrad.addColorStop(1, '#FFFFFF');
-      ctx.fillStyle = dishGrad;
-      ctx.beginPath();
-      ctx.ellipse(R * 0.02, R * 0.02, R * 0.52, R * 0.6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Subtle architectural center jewel
-      ctx.fillStyle = '#0D0E12';
-      ctx.beginPath();
-      ctx.arc(R * 0.02, R * 0.02, R * 0.07, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-
-      // Delicate orbital hairline arc
-      ctx.save();
-      ctx.strokeStyle = 'rgba(13, 14, 18, 0.09)';
+      ctx.strokeStyle = 'rgba(13, 14, 18, 0.065)';
       ctx.lineWidth = 1;
       ctx.translate(cx, cy);
-      ctx.rotate(-0.28 + pointer.x * 0.14);
+      ctx.rotate(-0.14 + pointer.x * 0.08);
       ctx.beginPath();
-      ctx.ellipse(0, 0, R * 1.18, R * 0.42, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, unit * 1.62, unit * 0.58, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
-      // Front spheres
-      orbiters.filter((o) => o.depth >= 0).sort((a, b) => a.depth - b.depth).forEach((o) => {
-        // Subtle shadow cast onto ceramic surface
-        const sh = ctx.createRadialGradient(o.sx + 4, o.sy + 14, 1, o.sx + 4, o.sy + 14, o.sr * 1.2);
-        sh.addColorStop(0, 'rgba(13, 14, 18, 0.12)');
-        sh.addColorStop(1, 'rgba(13, 14, 18, 0)');
-        ctx.fillStyle = sh;
-        ctx.beginPath();
-        ctx.arc(o.sx + 4, o.sy + 14, o.sr * 1.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        drawSphere(o.sx, o.sy, o.sr, o.pal);
+      // Orbiting geometric crystal sparks (true Z-depth sort)
+      const sparks = [0, 1, 2, 3].map((i) => {
+        const ang = t * (0.7 + i * 0.12) + i * (Math.PI / 2);
+        const rx = 1.56 + (i % 2) * 0.12 + pulse * 0.28;
+        const p3 = rot3([Math.cos(ang) * rx, Math.sin(ang * 1.4) * 0.42, Math.sin(ang) * rx * 0.65], yaw * 0.4, pitch * 0.5);
+        const s2 = proj(p3, cx, cy, unit);
+        return { x: s2[0], y: s2[1], z: p3[2], color: i % 2 === 0 ? '#00D4FF' : '#FF8F00', size: unit * (i % 2 === 0 ? 0.075 : 0.06) };
       });
+
+      // Back sparks
+      sparks.filter((s) => s.z < 0).forEach((s) => drawSpark(s.x, s.y, s.size, s.color, 0.55));
+
+      // Extruded 3D obsidian brackets < and >
+      const depth = 0.085;
+      drawBracket(-1, spread, yaw, pitch, cx, cy, unit, depth);
+      drawBracket(1, spread, yaw, pitch, cx, cy, unit, depth);
+
+      // Center 3D faceted orange crystal star + electric cyan lightning bolt
+      drawCrystalStar(cx, cy, unit, yaw * 1.25, pitch * 1.25, liftY, pulse);
+
+      // Front sparks
+      sparks.filter((s) => s.z >= 0).forEach((s) => drawSpark(s.x, s.y, s.size * 1.15, s.color, 0.92));
+
+      // Click/tap shockwave ring
+      if (pulse > 0.02) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(0, 229, 255, ${(pulse * 0.45).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, unit * (0.55 + (1 - pulse) * 1.35), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
-    function tickHero() {
+    function tickLogo() {
       if (!visible || document.hidden) { raf = null; return; }
-      t += 0.014;
-      pointer.x += (pointer.tx - pointer.x) * 0.06;
-      pointer.y += (pointer.ty - pointer.y) * 0.06;
-      drawSculpture();
-      raf = requestAnimationFrame(tickHero);
+      t += 0.016;
+      pointer.x += (pointer.tx - pointer.x) * 0.07;
+      pointer.y += (pointer.ty - pointer.y) * 0.07;
+      hoverMix += ((hovered ? 1 : 0) - hoverMix) * 0.09;
+      pulse *= 0.91;
+      drawLogo();
+      raf = requestAnimationFrame(tickLogo);
     }
 
     if (isFinePointer && !prefersReducedMotion) {
       document.getElementById('inicio')?.addEventListener('pointermove', (e) => {
         pointer.tx = (e.clientX / window.innerWidth - 0.5) * 1.6;
-        pointer.ty = (e.clientY / window.innerHeight - 0.5) * 1.6;
+        pointer.ty = (e.clientY / window.innerHeight - 0.5) * 1.4;
       }, { passive: true });
+      logoCanvas.addEventListener('pointerenter', () => { hovered = true; });
+      logoCanvas.addEventListener('pointerleave', () => { hovered = false; });
     }
+
+    logoCanvas.addEventListener('click', () => {
+      pulse = 1;
+      if (!prefersReducedMotion && !raf) raf = requestAnimationFrame(tickLogo);
+      else drawLogo();
+    });
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((entries) => {
         visible = entries[0].isIntersecting;
-        if (visible && !prefersReducedMotion && !raf) raf = requestAnimationFrame(tickHero);
-      }, { threshold: 0.01 }).observe(heroCanvas);
+        if (visible && !prefersReducedMotion && !raf) raf = requestAnimationFrame(tickLogo);
+      }, { threshold: 0.01 }).observe(logoCanvas);
     }
 
-    window.addEventListener('resize', sizeHeroCanvas, { passive: true });
-    sizeHeroCanvas();
-    if (!prefersReducedMotion) raf = requestAnimationFrame(tickHero);
-  }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && visible && !prefersReducedMotion && !raf) raf = requestAnimationFrame(tickLogo);
+    });
 
-  /* ------------------------------------------------------------------------
-     5. NoctuaFlow Dark 3D Modular Sculpture (#noctua-sculpture)
-     ------------------------------------------------------------------------ */
-  const noctuaCanvas = document.getElementById('noctua-sculpture');
-  if (noctuaCanvas && noctuaCanvas.getContext) {
-    const ctx = noctuaCanvas.getContext('2d');
-    const wrap = noctuaCanvas.parentElement;
-    let w = 480, h = 410, dpr = 1;
-    let t = 0.4;
-    let pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-    let visible = true;
-    let raf = null;
-
-    function sizeNoctua() {
-      const rect = wrap.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = Math.max(240, Math.min(480, Math.round(rect.width - 24)));
-      h = Math.round(w * 0.85);
-      noctuaCanvas.width = w * dpr;
-      noctuaCanvas.height = h * dpr;
-      noctuaCanvas.style.width = `${w}px`;
-      noctuaCanvas.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawNoctua();
-    }
-
-    function drawIsoBlock(cx, cy, s, shade) {
-      const dx = s * 0.866;
-      const dy = s * 0.5;
-      // Top face
-      const topG = ctx.createLinearGradient(cx - dx, cy - s, cx + dx, cy);
-      topG.addColorStop(0, shade.topA);
-      topG.addColorStop(1, shade.topB);
-      ctx.fillStyle = topG;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - s);
-      ctx.lineTo(cx + dx, cy - dy);
-      ctx.lineTo(cx, cy);
-      ctx.lineTo(cx - dx, cy - dy);
-      ctx.closePath();
-      ctx.fill();
-      // Left face
-      ctx.fillStyle = shade.left;
-      ctx.beginPath();
-      ctx.moveTo(cx - dx, cy - dy);
-      ctx.lineTo(cx, cy);
-      ctx.lineTo(cx, cy + s * 0.86);
-      ctx.lineTo(cx - dx, cy + s * 0.36);
-      ctx.closePath();
-      ctx.fill();
-      // Right face
-      ctx.fillStyle = shade.right;
-      ctx.beginPath();
-      ctx.moveTo(cx + dx, cy - dy);
-      ctx.lineTo(cx, cy);
-      ctx.lineTo(cx, cy + s * 0.86);
-      ctx.lineTo(cx + dx, cy + s * 0.36);
-      ctx.closePath();
-      ctx.fill();
-      // Crisp specular top-edge highlight
-      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(cx - dx, cy - dy);
-      ctx.lineTo(cx, cy);
-      ctx.lineTo(cx + dx, cy - dy);
-      ctx.stroke();
-    }
-
-    function drawNoctua() {
-      ctx.clearRect(0, 0, w, h);
-      const cx = w * 0.5 + pointer.x * 10;
-      const cy = h * 0.54 + pointer.y * 8;
-      const s = Math.min(w, h) * 0.19;
-
-      // Subtle atmospheric backdrop halo behind sculpture only
-      const halo = ctx.createRadialGradient(cx, cy - s * 0.4, 8, cx, cy - s * 0.4, s * 3.1);
-      halo.addColorStop(0, 'rgba(59, 91, 219, 0.22)');
-      halo.addColorStop(0.5, 'rgba(229, 72, 43, 0.08)');
-      halo.addColorStop(1, 'rgba(13, 14, 18, 0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(cx, cy - s * 0.4, s * 3.1, 0, Math.PI * 2);
-      ctx.fill();
-
-      const dark = { topA: '#303441', topB: '#222630', left: '#171920', right: '#0F1116' };
-      const mid = { topA: '#3D4254', topB: '#2A2F3D', left: '#1E212B', right: '#12141B' };
-      const bob1 = Math.sin(t * 1.1) * 5;
-      const bob2 = Math.sin(t * 1.1 + 1.8) * 6;
-      const bob3 = Math.sin(t * 1.1 + 3.4) * 5;
-
-      // Three interlocking modular prisms (Mesas, Caja, Inventario)
-      drawIsoBlock(cx - s * 0.96, cy + s * 0.35 + bob1, s * 0.96, dark);
-      drawIsoBlock(cx + s * 0.96, cy + s * 0.35 + bob2, s * 0.96, dark);
-      drawIsoBlock(cx, cy - s * 0.38 + bob3, s * 1.02, mid);
-
-      // Orbiting coral node symbolizing synced branches
-      const ang = t * 0.9;
-      const ox = cx + Math.cos(ang) * (s * 1.68);
-      const oy = cy - s * 0.92 + Math.sin(ang) * (s * 0.44);
-      const g = ctx.createRadialGradient(ox - 5, oy - 5, 2, ox, oy, s * 0.28);
-      g.addColorStop(0, '#FF9675');
-      g.addColorStop(0.55, '#E5482B');
-      g.addColorStop(1, '#8C1D0D');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(ox, oy, s * 0.26, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function tickNoctua() {
-      if (!visible || document.hidden) { raf = null; return; }
-      t += 0.015;
-      pointer.x += (pointer.tx - pointer.x) * 0.06;
-      pointer.y += (pointer.ty - pointer.y) * 0.06;
-      drawNoctua();
-      raf = requestAnimationFrame(tickNoctua);
-    }
-
-    if (isFinePointer && !prefersReducedMotion) {
-      document.getElementById('software')?.addEventListener('pointermove', (e) => {
-        const rect = document.getElementById('software').getBoundingClientRect();
-        pointer.tx = ((e.clientX - rect.left) / rect.width - 0.5) * 1.5;
-        pointer.ty = ((e.clientY - rect.top) / rect.height - 0.5) * 1.5;
-      }, { passive: true });
-    }
-
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => {
-        visible = entries[0].isIntersecting;
-        if (visible && !prefersReducedMotion && !raf) raf = requestAnimationFrame(tickNoctua);
-      }, { threshold: 0.01 }).observe(noctuaCanvas);
-    }
-
-    window.addEventListener('resize', sizeNoctua, { passive: true });
-    sizeNoctua();
-    if (!prefersReducedMotion) raf = requestAnimationFrame(tickNoctua);
+    window.addEventListener('resize', sizeLogoCanvas, { passive: true });
+    sizeLogoCanvas();
+    if (!prefersReducedMotion) raf = requestAnimationFrame(tickLogo);
   }
 
   /* ------------------------------------------------------------------------
@@ -475,14 +480,16 @@
   });
 
   /* ------------------------------------------------------------------------
-     8. NoctuaFlow Module Switcher
+     8. NoctuaFlow Real Module Screenshot Switcher
      ------------------------------------------------------------------------ */
   const nTabs = Array.from(document.querySelectorAll('[data-module]'));
   const nPanels = Array.from(document.querySelectorAll('[data-module-panel]'));
+  const nShots = Array.from(document.querySelectorAll('[data-module-shot]'));
   nTabs.forEach((tab) => tab.addEventListener('click', () => {
     const key = tab.dataset.module;
     nTabs.forEach((t) => { const a = t === tab; t.classList.toggle('is-active', a); t.setAttribute('aria-pressed', String(a)); });
     nPanels.forEach((p) => { p.hidden = p.dataset.modulePanel !== key; });
+    nShots.forEach((s) => s.classList.toggle('is-active', s.dataset.moduleShot === key));
   }));
 
   /* ------------------------------------------------------------------------

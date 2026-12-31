@@ -249,7 +249,17 @@ button { background: none; border: none; cursor: pointer; }
   flex-shrink: 0;
 }
 .brand--dark { color: var(--white); }
-.brand-mark { width: 28px; height: 28px; flex-shrink: 0; }
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(13, 14, 18, 0.14);
+}
+.brand--dark .brand-mark {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
 
 .site-nav {
   display: none;
@@ -368,22 +378,23 @@ button { background: none; border: none; cursor: pointer; }
   align-items: center;
   justify-content: center;
   width: 100%;
-  max-width: 440px;
+  max-width: 480px;
   margin-inline: auto;
-  aspect-ratio: 520 / 440;
+  aspect-ratio: 540 / 440;
 }
 
 @media (max-width: 959px) {
   .hero-sculpture-wrap {
-    max-width: 280px;
-    margin-block: 0.25rem -0.5rem;
+    max-width: 310px;
+    margin-block: 0.25rem -0.25rem;
   }
 }
 
-#hero-sculpture {
+#hero-logo-motion {
   width: 100%;
   height: 100%;
   display: block;
+  cursor: pointer;
 }
 
 /* Art-Directed Color-Matte Spotlight Frame (100% Uncropped 16:10!) */
@@ -606,16 +617,16 @@ button { background: none; border: none; cursor: pointer; }
 
 @media (min-width: 1000px) {
   .noctua-banner {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   }
 }
 
 .noctua-content {
   min-width: 0;
-  padding: clamp(1.75rem, 4.5vw, 4.25rem);
+  padding: clamp(1.75rem, 3.8vw, 3.5rem);
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 1.1rem;
 }
 
 .noctua-kicker {
@@ -718,26 +729,51 @@ button { background: none; border: none; cursor: pointer; }
   padding-top: 0.55rem;
 }
 
-.noctua-sculpture-wrap {
+.noctua-stage {
+  min-width: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem 1rem 2rem;
-  min-height: 300px;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0 clamp(1.25rem, 3vw, 2.5rem) clamp(1.75rem, 3vw, 2.5rem);
 }
 
 @media (min-width: 1000px) {
-  .noctua-sculpture-wrap {
-    min-height: 460px;
-    padding: 2rem;
+  .noctua-stage {
+    padding: 2.5rem 2.75rem 2.5rem 0;
   }
 }
 
-#noctua-sculpture {
+.noctua-screen {
+  position: relative;
   width: 100%;
-  max-width: 480px;
-  height: auto;
-  aspect-ratio: 560 / 480;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--obsidian-line);
+  background: #090A0F;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+}
+
+.noctua-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 0.32s var(--ease);
+}
+
+.noctua-shot.is-active {
+  opacity: 1;
+}
+
+.noctua-stage-caption {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--bone-muted);
+  text-align: center;
 }
 
 /* ==========================================================================
