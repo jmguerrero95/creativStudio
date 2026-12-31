@@ -410,54 +410,373 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Hero Spotlight Project Switcher (Uncropped Color-Matte)
+     6. Hero 60-Second Studio Motion-Design Showreel (Deterministic 60fps)
      ------------------------------------------------------------------------ */
-  const HERO_DATA = [
-    { matte: 'aliso', url: 'https://jmguerrero95.github.io/Aliso-glamping/', aria: 'Abrir ALISO Glamping en vivo' },
-    { matte: 'aurea', url: 'https://jmguerrero95.github.io/odontologia-aurea-dental/', aria: 'Abrir Aurea Dental en vivo' },
-    { matte: 'sanlucas', url: 'https://jmguerrero95.github.io/HospVeterinaria-sanlucas/', aria: 'Abrir Hospital Veterinario San Lucas en vivo' },
-    { matte: 'soliva', url: 'https://jmguerrero95.github.io/soliva-spa/', aria: 'Abrir SÓLIVA Casa Termal y Spa en vivo' },
-  ];
-  const heroSpotlight = document.getElementById('hero-spotlight');
-  const heroStageLink = document.getElementById('hero-stage-link');
-  const heroOpenLink = document.getElementById('hero-open-link');
-  const heroTabs = Array.from(document.querySelectorAll('[data-hero-tab]'));
-  const heroSlides = Array.from(document.querySelectorAll('[data-hero-slide]'));
+  const showreelEl = document.getElementById('hero-showreel');
+  if (showreelEl) {
+    const SHOWREEL_DURATION = 60.0;
+    const SCENES = [
+      { start: 0.0,  end: 2.8,  wipe: 'none' },   // 00 Logo Opener
+      { start: 2.8,  end: 5.8,  wipe: 'cut' },    // 01 Manifesto (hard cut to white)
+      { start: 5.8,  end: 8.2,  wipe: 'curtain' },// 02 Colombia & LATAM reach
+      { start: 8.2,  end: 11.2, wipe: 'curtain' },// 03 ALISO A
+      { start: 11.2, end: 14.0, wipe: 'cut' },    // 04 ALISO B
+      { start: 14.0, end: 16.8, wipe: 'wipeR' },  // 05 Aurea A
+      { start: 16.8, end: 19.6, wipe: 'cut' },    // 06 Aurea B
+      { start: 19.6, end: 22.4, wipe: 'diag' },   // 07 SÓLIVA A
+      { start: 22.4, end: 25.2, wipe: 'cut' },    // 08 SÓLIVA B
+      { start: 25.2, end: 28.0, wipe: 'wipeL' },  // 09 San Lucas A
+      { start: 28.0, end: 30.6, wipe: 'cut' },    // 10 San Lucas B
+      { start: 30.6, end: 33.2, wipe: 'cut' },    // 11 Kinetic Software Interlude
+      { start: 33.2, end: 36.2, wipe: 'curtain' },// 12 NoctuaFlow Panel
+      { start: 36.2, end: 39.2, wipe: 'cut' },    // 13 NoctuaFlow Mesas + Mobile Fan
+      { start: 39.2, end: 42.2, wipe: 'wipeR' },  // 14 NoctuaFlow Taquilla QR
+      { start: 42.2, end: 45.2, wipe: 'cut' },    // 15 NoctuaFlow Reportes -> Admin
+      { start: 45.2, end: 48.0, wipe: 'cut' },    // 16 Capabilities Cascade (white)
+      { start: 48.0, end: 55.6, wipe: 'cut' },    // 17 Commercial Proof (3 sub-beats)
+      { start: 55.6, end: 60.0, wipe: 'curtain' },// 18 Flash Mosaic -> Outro
+    ];
 
-  let hIdx = 0;
-  let hTimer = null;
-  let hPaused = false;
+    const sceneEls = Array.from(showreelEl.querySelectorAll('[data-sr-scene]'));
+    const clamp01 = (x) => Math.max(0, Math.min(1, x));
+    const easeOutExpo = (x) => (x === 1 ? 1 : 1 - Math.pow(2, -10 * x));
+    const easeOutQuart = (x) => 1 - Math.pow(1 - x, 4);
+    const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
-  function setHeroSlide(i) {
-    const d = HERO_DATA[i];
-    if (!d) return;
-    hIdx = i;
-    if (heroSpotlight) heroSpotlight.dataset.matte = d.matte;
-    if (heroStageLink) { heroStageLink.href = d.url; heroStageLink.setAttribute('aria-label', d.aria); }
-    if (heroOpenLink) heroOpenLink.href = d.url;
-    heroSlides.forEach((s) => s.classList.toggle('is-active', Number(s.dataset.heroSlide) === i));
-    heroTabs.forEach((b) => {
-      const act = Number(b.dataset.heroTab) === i;
-      b.classList.toggle('is-active', act);
-      b.setAttribute('aria-pressed', String(act));
-    });
-  }
+    // Cached references for fast 60fps updates
+    const s0BrkL = showreelEl.querySelector('.sr-brk--l');
+    const s0BrkR = showreelEl.querySelector('.sr-brk--r');
+    const s0Star = showreelEl.querySelector('.sr-star');
+    const s0Word = showreelEl.querySelector('.sr-wordmark');
+    const s0Sub  = showreelEl.querySelector('.sr-s0 .sr-mono-sub');
+    const s1Draws = Array.from(showreelEl.querySelectorAll('.sr-grid-svg .sr-draw'));
+    const s1Words = Array.from(showreelEl.querySelectorAll('[data-sr-beat]'));
+    const s2Draws = Array.from(showreelEl.querySelectorAll('.sr-network-svg .sr-draw'));
+    const s2Copy  = showreelEl.querySelector('.sr-s2-copy');
+    const s3Topo  = showreelEl.querySelector('.sr-topo-svg');
+    const s3Desk  = showreelEl.querySelector('.sr-s3-desk');
+    const s4Desk  = showreelEl.querySelector('.sr-s4-desk');
+    const s4Mob   = showreelEl.querySelector('.sr-s4-mob');
+    const s4Tag   = showreelEl.querySelector('.sr-s4-tag');
+    const s4Cop   = showreelEl.querySelector('[data-curr="COP"]');
+    const s4Usd   = showreelEl.querySelector('[data-curr="USD"]');
+    const s5Copy  = showreelEl.querySelector('.sr-split-copy');
+    const s5Desk  = showreelEl.querySelector('.sr-s5-desk');
+    const s6Mob   = showreelEl.querySelector('.sr-s6-mob');
+    const s6Cards = Array.from(showreelEl.querySelectorAll('[data-sr-card]'));
+    const s7Arcs  = showreelEl.querySelector('.sr-arcs-svg');
+    const s7Desk  = showreelEl.querySelector('.sr-s7-desk');
+    const s8Desk  = showreelEl.querySelector('.sr-s8-desk');
+    const s8Mob   = showreelEl.querySelector('.sr-s8-mob');
+    const s8Line  = showreelEl.querySelector('.sr-s8-line');
+    const s9Ecg   = showreelEl.querySelector('.sr-draw-ecg');
+    const s9Desk  = showreelEl.querySelector('.sr-s9-desk');
+    const s10Copy = showreelEl.querySelector('.sr-s10-copy');
+    const s10Mob  = showreelEl.querySelector('.sr-s10-mob');
+    const s11Top  = showreelEl.querySelector('.sr-krow--top');
+    const s11Bot  = showreelEl.querySelector('.sr-krow--bot');
+    const s12Desk = showreelEl.querySelector('.sr-s12-desk');
+    const s12Sweep = showreelEl.querySelector('.sr-spec-sweep');
+    const s13Desk = showreelEl.querySelector('.sr-s13-desk');
+    const s13MobL = showreelEl.querySelector('.sr-s13-mob--l');
+    const s13MobR = showreelEl.querySelector('.sr-s13-mob--r');
+    const s14Desk = showreelEl.querySelector('.sr-s14-desk');
+    const s14Scan = showreelEl.querySelector('.sr-scanline');
+    const s15Cuts = Array.from(showreelEl.querySelectorAll('[data-sr-cut]'));
+    const s16Caps = Array.from(showreelEl.querySelectorAll('[data-sr-cap]'));
+    const s17Proofs = Array.from(showreelEl.querySelectorAll('[data-sr-proof]'));
+    const s18Mosaic = document.getElementById('sr-mosaic');
+    const s18MosaicImgs = s18Mosaic ? Array.from(s18Mosaic.querySelectorAll('img')) : [];
+    const s18Outro = document.getElementById('sr-outro');
 
-  heroTabs.forEach((b) => b.addEventListener('click', () => {
-    hPaused = true;
-    if (hTimer) { clearInterval(hTimer); hTimer = null; }
-    setHeroSlide(Number(b.dataset.heroTab));
-  }));
+    const isMobileSr = () => window.innerWidth <= 768;
 
-  if (heroSpotlight && !prefersReducedMotion) {
-    const startCycle = () => {
-      if (hPaused || hTimer) return;
-      hTimer = setInterval(() => { if (!document.hidden) setHeroSlide((hIdx + 1) % HERO_DATA.length); }, 5200);
+    function animateScene(idx, p, localT) {
+      const enter = easeOutExpo(clamp01(localT / 0.65));
+      const mob = isMobileSr();
+      switch (idx) {
+        case 0: {
+          const open = easeOutExpo(clamp01(localT / 0.9));
+          const spread = (1 - open) * 28;
+          if (s0BrkL) s0BrkL.setAttribute('transform', `translate(${spread.toFixed(1)}, 0)`);
+          if (s0BrkR) s0BrkR.setAttribute('transform', `translate(${(-spread).toFixed(1)}, 0)`);
+          if (s0Star) {
+            const sc = 0.72 + open * 0.28 + Math.sin(localT * 3.2) * 0.02;
+            s0Star.setAttribute('transform', `translate(110 60) scale(${sc.toFixed(3)}) translate(-110 -60)`);
+          }
+          const wm = easeOutExpo(clamp01((localT - 0.35) / 0.7));
+          if (s0Word) s0Word.style.transform = `translate3d(0, ${((1 - wm) * 110).toFixed(1)}%, 0)`;
+          const sm = easeOutQuart(clamp01((localT - 0.75) / 0.6));
+          if (s0Sub) { s0Sub.style.opacity = sm.toFixed(3); s0Sub.style.transform = `translate3d(0, ${((1 - sm) * 10).toFixed(1)}px, 0)`; }
+          break;
+        }
+        case 1: {
+          const g = easeOutQuart(clamp01(localT / 0.8));
+          s1Draws.forEach((d) => { d.style.strokeDasharray = '100'; d.style.strokeDashoffset = ((1 - g) * 100).toFixed(1); });
+          const beat = p < 0.333 ? 0 : p < 0.666 ? 1 : 2;
+          const bLocal = ((p % 0.333) / 0.333);
+          const bIn = easeOutExpo(clamp01(bLocal / 0.28));
+          s1Words.forEach((w, i) => {
+            if (i === beat) {
+              w.style.opacity = '1';
+              w.style.transform = `translate3d(0, ${((1 - bIn) * 28).toFixed(1)}px, 0) scale(${(0.97 + bIn * 0.03).toFixed(3)})`;
+            } else {
+              w.style.opacity = '0';
+            }
+          });
+          break;
+        }
+        case 2: {
+          const d = easeOutQuart(clamp01(localT / 1.1));
+          s2Draws.forEach((el) => { el.style.strokeDasharray = '100'; el.style.strokeDashoffset = ((1 - d) * 100).toFixed(1); });
+          if (s2Copy) {
+            s2Copy.style.opacity = enter.toFixed(3);
+            s2Copy.style.transform = `translate3d(0, ${((1 - enter) * 24).toFixed(1)}px, 0) scale(${(0.98 + p * 0.035).toFixed(3)})`;
+          }
+          break;
+        }
+        case 3: {
+          if (s3Topo) s3Topo.style.transform = `translate3d(${(-p * 30).toFixed(1)}px, ${(p * 12).toFixed(1)}px, 0)`;
+          if (s3Desk) s3Desk.style.transform = `translate3d(0, ${((1 - enter) * 32 - p * 12).toFixed(1)}px, 0) scale(${(1.0 + p * 0.045).toFixed(3)})`;
+          break;
+        }
+        case 4: {
+          const mIn = easeOutExpo(clamp01(localT / 0.75));
+          if (s4Desk) s4Desk.style.transform = `translate3d(${(-p * (mob ? 18 : 34)).toFixed(1)}px, -50%, 0) scale(${(1.0 + p * 0.03).toFixed(3)})`;
+          if (s4Mob) s4Mob.style.transform = `translate3d(0, calc(-50% + ${((1 - mIn) * 65 - p * 18).toFixed(1)}px), 0)`;
+          if (s4Tag) { s4Tag.style.opacity = mIn.toFixed(3); s4Tag.style.transform = `translate3d(0, ${((1 - mIn) * 18).toFixed(1)}px, 0)`; }
+          const usd = p >= 0.48;
+          s4Cop?.classList.toggle('is-on', !usd);
+          s4Usd?.classList.toggle('is-on', usd);
+          break;
+        }
+        case 5: {
+          const wipe = easeOutExpo(clamp01(localT / 0.8));
+          if (s5Copy) { s5Copy.style.opacity = enter.toFixed(3); s5Copy.style.transform = `translate3d(${((1 - enter) * -24).toFixed(1)}px, 0, 0)`; }
+          if (s5Desk) {
+            s5Desk.style.clipPath = `inset(0 ${((1 - wipe) * 100).toFixed(1)}% 0 0)`;
+            s5Desk.style.transform = `scale(${(1.01 + p * 0.04).toFixed(3)})`;
+          }
+          break;
+        }
+        case 6: {
+          if (s6Mob) s6Mob.style.transform = `translate3d(0, ${((1 - enter) * 44 - p * 12).toFixed(1)}px, 0)`;
+          s6Cards.forEach((c, i) => {
+            const ct = easeOutExpo(clamp01((p - (0.06 + i * 0.18)) / 0.28));
+            c.style.opacity = ct.toFixed(3);
+            c.style.transform = `translate3d(${((1 - ct) * 32).toFixed(1)}px, 0, 0)`;
+          });
+          break;
+        }
+        case 7: {
+          if (s7Arcs) s7Arcs.style.transform = `scale(${(0.95 + p * 0.09).toFixed(3)})`;
+          if (s7Desk) s7Desk.style.transform = `translate3d(0, ${((1 - enter) * 28).toFixed(1)}px, 0) scale(${(1.0 + p * 0.045).toFixed(3)})`;
+          break;
+        }
+        case 8: {
+          if (s8Desk) s8Desk.style.transform = `translate3d(${((1 - enter) * 42 - p * 22).toFixed(1)}px, -50%, 0) scale(${(1.0 + p * 0.03).toFixed(3)})`;
+          if (s8Mob) s8Mob.style.transform = `translate3d(${((1 - enter) * -36 + p * 18).toFixed(1)}px, -50%, 0)`;
+          if (s8Line) { s8Line.style.opacity = easeOutQuart(clamp01((p - 0.15) / 0.35)).toFixed(3); }
+          break;
+        }
+        case 9: {
+          if (s9Ecg) {
+            const e = easeInOutCubic(clamp01(p / 0.85));
+            s9Ecg.style.strokeDasharray = '100';
+            s9Ecg.style.strokeDashoffset = ((1 - e) * 100).toFixed(1);
+          }
+          if (s9Desk) s9Desk.style.transform = `translate3d(${((1 - enter) * 46).toFixed(1)}px, 0, 0) scale(${(1.0 + p * 0.04).toFixed(3)})`;
+          break;
+        }
+        case 10: {
+          if (s10Copy) { s10Copy.style.opacity = enter.toFixed(3); s10Copy.style.transform = `translate3d(${((1 - enter) * -22).toFixed(1)}px, 0, 0)`; }
+          if (s10Mob) s10Mob.style.transform = `translate3d(0, ${((1 - enter) * 52 - p * 10).toFixed(1)}px, 0)`;
+          break;
+        }
+        case 11: {
+          const shift = (p - 0.5) * (mob ? 70 : 120);
+          if (s11Top) s11Top.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+          if (s11Bot) s11Bot.style.transform = `translate3d(${(-shift * 0.85).toFixed(1)}px, 0, 0)`;
+          break;
+        }
+        case 12: {
+          if (s12Desk) s12Desk.style.transform = `translate3d(0, ${((1 - enter) * 26).toFixed(1)}px, 0) scale(${(1.0 + p * 0.055).toFixed(3)})`;
+          if (s12Sweep) s12Sweep.style.transform = `translate3d(${(-100 + p * 220).toFixed(1)}%, 0, 0)`;
+          break;
+        }
+        case 13: {
+          if (s13Desk) s13Desk.style.transform = `translate(-50%, -50%) scale(${(0.98 + p * 0.045).toFixed(3)})`;
+          const fi = easeOutExpo(clamp01(localT / 0.75));
+          if (s13MobL) s13MobL.style.transform = `translate3d(${(-p * 14).toFixed(1)}px, ${((1 - fi) * 70 - p * 10).toFixed(1)}px, 0) rotate(${(-5 + fi * 2).toFixed(1)}deg)`;
+          if (s13MobR) s13MobR.style.transform = `translate3d(${(p * 14).toFixed(1)}px, ${((1 - fi) * 70 - p * 10).toFixed(1)}px, 0) rotate(${(5 - fi * 2).toFixed(1)}deg)`;
+          break;
+        }
+        case 14: {
+          if (s14Desk) s14Desk.style.transform = `translate3d(0, ${((1 - enter) * 20).toFixed(1)}px, 0) scale(${(1.0 + p * 0.04).toFixed(3)})`;
+          if (s14Scan) s14Scan.style.top = `${(8 + Math.sin(p * Math.PI * 2 - Math.PI / 2) * 42 + 42).toFixed(1)}%`;
+          break;
+        }
+        case 15: {
+          const cut = p < 0.5 ? 0 : 1;
+          const cp = cut === 0 ? p / 0.5 : (p - 0.5) / 0.5;
+          const cIn = easeOutExpo(clamp01(cp / 0.35));
+          s15Cuts.forEach((el, i) => {
+            if (i === cut) {
+              el.style.opacity = '1';
+              el.style.transform = `scale(${(0.98 + cp * 0.04).toFixed(3)}) translate3d(0, ${((1 - cIn) * 18).toFixed(1)}px, 0)`;
+            } else {
+              el.style.opacity = '0';
+            }
+          });
+          break;
+        }
+        case 16: {
+          s16Caps.forEach((el, i) => {
+            const ct = easeOutExpo(clamp01((p - (0.04 + i * 0.17)) / 0.25));
+            el.style.opacity = ct.toFixed(3);
+            el.style.transform = `translate3d(${((1 - ct) * -28).toFixed(1)}px, 0, 0)`;
+          });
+          break;
+        }
+        case 17: {
+          const beat = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+          const bp = beat === 0 ? p / 0.34 : beat === 1 ? (p - 0.34) / 0.34 : (p - 0.68) / 0.32;
+          const bIn = easeOutExpo(clamp01(bp / 0.26));
+          s17Proofs.forEach((el, i) => {
+            if (i === beat) {
+              el.style.opacity = '1';
+              el.style.transform = `translate3d(0, ${((1 - bIn) * 26).toFixed(1)}px, 0)`;
+            } else {
+              el.style.opacity = '0';
+            }
+          });
+          break;
+        }
+        case 18: {
+          const showOutro = p >= 0.42;
+          if (s18Mosaic) {
+            const mp = clamp01(p / 0.42);
+            s18Mosaic.style.opacity = showOutro ? Math.max(0, 1 - (p - 0.42) / 0.18).toFixed(3) : '1';
+            s18MosaicImgs.forEach((im, i) => {
+              const dir = i % 2 === 0 ? -1 : 1;
+              im.style.transform = `translate3d(${(dir * (1 - mp) * 24 + dir * mp * 12).toFixed(1)}px, ${(dir * mp * 8).toFixed(1)}px, 0) scale(${(1.0 + mp * 0.04).toFixed(3)})`;
+            });
+          }
+          if (s18Outro) {
+            const op = easeOutExpo(clamp01((p - 0.42) / 0.24));
+            s18Outro.style.opacity = showOutro ? op.toFixed(3) : '0';
+            s18Outro.style.transform = `scale(${(0.95 + op * 0.05).toFixed(3)})`;
+          }
+          break;
+        }
+      }
+    }
+
+    function applyTransitionClip(el, wipe, tIn) {
+      const k = easeInOutCubic(tIn);
+      if (wipe === 'curtain') el.style.clipPath = `inset(${((1 - k) * 100).toFixed(1)}% 0 0 0)`;
+      else if (wipe === 'wipeR') el.style.clipPath = `inset(0 ${((1 - k) * 100).toFixed(1)}% 0 0)`;
+      else if (wipe === 'wipeL') el.style.clipPath = `inset(0 0 0 ${((1 - k) * 100).toFixed(1)}%)`;
+      else if (wipe === 'diag') {
+        const edge = (k * 140).toFixed(1);
+        el.style.clipPath = `polygon(0 0, ${edge}% 0, ${(k * 140 - 40).toFixed(1)}% 100%, 0 100%)`;
+      } else {
+        el.style.clipPath = 'none';
+      }
+    }
+
+    function renderShowreelAt(tSec) {
+      const t = ((tSec % SHOWREEL_DURATION) + SHOWREEL_DURATION) % SHOWREEL_DURATION;
+      let activeIdx = SCENES.findIndex((s) => t >= s.start && t < s.end);
+      if (activeIdx === -1) activeIdx = 0;
+
+      const cur = SCENES[activeIdx];
+      const localT = t - cur.start;
+      const p = clamp01(localT / (cur.end - cur.start));
+      const transDur = 0.52;
+      const inTrans = cur.wipe !== 'none' && cur.wipe !== 'cut' && localT < transDur;
+      const prevIdx = (activeIdx - 1 + SCENES.length) % SCENES.length;
+
+      sceneEls.forEach((el, i) => {
+        if (i === activeIdx) {
+          el.style.visibility = 'visible';
+          el.style.opacity = '1';
+          el.style.zIndex = '2';
+          if (inTrans) applyTransitionClip(el, cur.wipe, localT / transDur);
+          else el.style.clipPath = 'none';
+          animateScene(i, p, localT);
+        } else if (inTrans && i === prevIdx) {
+          const prev = SCENES[prevIdx];
+          el.style.visibility = 'visible';
+          el.style.opacity = '1';
+          el.style.zIndex = '1';
+          el.style.clipPath = 'none';
+          animateScene(i, 1, prev.end - prev.start);
+        } else {
+          el.style.visibility = 'hidden';
+          el.style.opacity = '0';
+          el.style.zIndex = '0';
+        }
+      });
+    }
+
+    let srTime = 0;
+    let srLastTs = 0;
+    let srRaf = null;
+    let srInView = false;
+    let srDebugPaused = false;
+
+    function tickSr(ts) {
+      if (srDebugPaused || !srInView || document.hidden || prefersReducedMotion) {
+        srRaf = null;
+        srLastTs = 0;
+        return;
+      }
+      if (!srLastTs) srLastTs = ts;
+      const dt = Math.min(0.08, (ts - srLastTs) / 1000);
+      srLastTs = ts;
+      srTime = (srTime + dt) % SHOWREEL_DURATION;
+      renderShowreelAt(srTime);
+      srRaf = requestAnimationFrame(tickSr);
+    }
+
+    function startSr() {
+      if (srDebugPaused || !srInView || document.hidden || prefersReducedMotion || srRaf) return;
+      srLastTs = 0;
+      srRaf = requestAnimationFrame(tickSr);
+    }
+
+    function stopSr() {
+      if (srRaf) { cancelAnimationFrame(srRaf); srRaf = null; srLastTs = 0; }
+    }
+
+    if (prefersReducedMotion) {
+      renderShowreelAt(9.6);
+    } else {
+      renderShowreelAt(0.0);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          srInView = entries[0].isIntersecting;
+          if (srInView) startSr();
+          else stopSr();
+        }, { threshold: 0.05 }).observe(showreelEl);
+      } else {
+        srInView = true;
+        startSr();
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopSr();
+        else startSr();
+      });
+    }
+
+    // Deterministic scrubber hook for automated visual QA
+    window.__setShowreelTime = (sec) => {
+      srDebugPaused = true;
+      stopSr();
+      srTime = ((Number(sec) || 0) % SHOWREEL_DURATION + SHOWREEL_DURATION) % SHOWREEL_DURATION;
+      renderShowreelAt(srTime);
     };
-    const stopCycle = () => { if (hTimer) { clearInterval(hTimer); hTimer = null; } };
-    heroSpotlight.addEventListener('mouseenter', stopCycle);
-    heroSpotlight.addEventListener('mouseleave', startCycle);
-    startCycle();
   }
 
   /* ------------------------------------------------------------------------
