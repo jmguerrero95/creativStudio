@@ -16,7 +16,7 @@
     canonicalPath: '/creativStudio/',
     // Paste your real IDs in Phase 2:
     ga4MeasurementId: 'G-SLSPZ5LK05',   // Format: 'G-XXXXXXXXXX'
-    clarityProjectId: '',   // Format: 'abcdefghij'
+    clarityProjectId: '101skmd85gp',   // Format: 'abcdefghij'
     allowLocalTracking: false,
   };
 
