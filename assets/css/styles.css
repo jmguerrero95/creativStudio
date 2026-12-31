@@ -508,10 +508,14 @@ button { background: none; border: none; cursor: pointer; }
   scroll-margin-top: 84px;
   pointer-events: none;
   user-select: none;
-  contain: layout paint;
   border-radius: 0;
   transform-origin: center top;
-  will-change: transform, border-radius;
+}
+
+@media (min-width: 768px) {
+  .showreel-stage {
+    will-change: transform;
+  }
 }
 
 @media (max-width: 767px) {
@@ -531,13 +535,17 @@ button { background: none; border: none; cursor: pointer; }
   position: absolute;
   inset: 0;
   overflow: hidden;
-  display: flex;
+  display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  visibility: hidden;
   opacity: 0;
-  will-change: transform, opacity, clip-path;
+}
+
+.sr-scene.is-sr-live {
+  display: flex;
+  opacity: 1;
+  will-change: transform, clip-path;
 }
 
 .sr-scene--dark { background: #0D0E12; color: #FFFFFF; }
@@ -647,7 +655,6 @@ button { background: none; border: none; cursor: pointer; }
   overflow: hidden;
   background: #090A0F;
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.1);
-  will-change: transform, clip-path;
 }
 .sr-device-desk img {
   width: 100%;
@@ -664,6 +671,9 @@ button { background: none; border: none; cursor: pointer; }
   padding: 5px;
   background: #14161E;
   box-shadow: 0 28px 65px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.sr-scene.is-sr-live .sr-device-desk,
+.sr-scene.is-sr-live .sr-device-mob {
   will-change: transform;
 }
 .sr-device-mob img {

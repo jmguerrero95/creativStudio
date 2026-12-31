@@ -398,7 +398,7 @@
       new IntersectionObserver((entries) => {
         visible = entries[0].isIntersecting;
         if (visible && !prefersReducedMotion && !raf) raf = requestAnimationFrame(tickLogo);
-      }, { threshold: 0.01 }).observe(logoCanvas);
+      }, { threshold: 0.25 }).observe(logoCanvas);
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -686,10 +686,34 @@
       }
     }
 
+    const preloadedScenes = new Set();
+    let lastPreloadIdx = -1;
+
+    function preloadSceneImages(idx) {
+      const target = ((idx % SCENES.length) + SCENES.length) % SCENES.length;
+      if (preloadedScenes.has(target)) return;
+      preloadedScenes.add(target);
+      const el = sceneEls[target];
+      if (!el) return;
+      el.querySelectorAll('img').forEach((img) => {
+        if (img.loading === 'lazy') img.loading = 'eager';
+        if (img.decode && !img.complete) {
+          img.decode().catch(() => {});
+        }
+      });
+    }
+
     function renderShowreelAt(tSec) {
       const t = ((tSec % SHOWREEL_DURATION) + SHOWREEL_DURATION) % SHOWREEL_DURATION;
       let activeIdx = SCENES.findIndex((s) => t >= s.start && t < s.end);
       if (activeIdx === -1) activeIdx = 0;
+
+      if (activeIdx !== lastPreloadIdx) {
+        lastPreloadIdx = activeIdx;
+        preloadSceneImages(activeIdx);
+        preloadSceneImages(activeIdx + 1);
+        preloadSceneImages(activeIdx + 2);
+      }
 
       const cur = SCENES[activeIdx];
       const localT = t - cur.start;
@@ -700,22 +724,19 @@
 
       sceneEls.forEach((el, i) => {
         if (i === activeIdx) {
-          el.style.visibility = 'visible';
-          el.style.opacity = '1';
+          el.classList.add('is-sr-live');
           el.style.zIndex = '2';
           if (inTrans) applyTransitionClip(el, cur.wipe, localT / transDur);
           else el.style.clipPath = 'none';
           animateScene(i, p, localT);
         } else if (inTrans && i === prevIdx) {
           const prev = SCENES[prevIdx];
-          el.style.visibility = 'visible';
-          el.style.opacity = '1';
+          el.classList.add('is-sr-live');
           el.style.zIndex = '1';
           el.style.clipPath = 'none';
           animateScene(i, 1, prev.end - prev.start);
         } else {
-          el.style.visibility = 'hidden';
-          el.style.opacity = '0';
+          el.classList.remove('is-sr-live');
           el.style.zIndex = '0';
         }
       });
@@ -755,24 +776,39 @@
       renderShowreelAt(9.6);
     } else {
       renderShowreelAt(0.0);
-      if ('IntersectionObserver' in window) {
-        // Preload showreel scene images cleanly as user approaches the fold
-        const preloadIO = new IntersectionObserver((entries, observer) => {
-          if (!entries[0].isIntersecting) return;
-          showreelEl.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
-          observer.disconnect();
-        }, { rootMargin: '400px 0px' });
-        preloadIO.observe(showreelEl);
 
+      // Gently warm up opening scenes on idle without blocking mobile paint
+      const warmOpeners = () => {
+        preloadSceneImages(0);
+        preloadSceneImages(1);
+        preloadSceneImages(2);
+        preloadSceneImages(3);
+      };
+      if ('requestIdleCallback' in window) requestIdleCallback(warmOpeners, { timeout: 1200 });
+      else setTimeout(warmOpeners, 600);
+
+      const checkSrViewport = () => {
+        const rect = showreelEl.getBoundingClientRect();
+        const nowInView = rect.top < window.innerHeight + 140 && rect.bottom > -140;
+        if (nowInView !== srInView) {
+          srInView = nowInView;
+          if (srInView) startSr();
+          else stopSr();
+        }
+      };
+
+      if ('IntersectionObserver' in window) {
         new IntersectionObserver((entries) => {
           srInView = entries[0].isIntersecting;
           if (srInView) startSr();
           else stopSr();
-        }, { threshold: 0.05 }).observe(showreelEl);
+        }, { rootMargin: '140px 0px', threshold: 0 }).observe(showreelEl);
       } else {
         srInView = true;
         startSr();
       }
+      window.addEventListener('scroll', checkSrViewport, { passive: true });
+      checkSrViewport();
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) stopSr();
         else startSr();
