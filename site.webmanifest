@@ -1,0 +1,30 @@
+{
+  "name": "CreativStudio",
+  "short_name": "CreativStudio",
+  "description": "Estudio independiente de diseño web a medida, experiencias interactivas y software para negocios en Colombia y Latinoamérica.",
+  "lang": "es-CO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0C0E14",
+  "background_color": "#0C0E14",
+  "icons": [
+    {
+      "src": "assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
