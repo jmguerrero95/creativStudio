@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CreativStudio — Main Interactive Script (Vanilla JS)
+   CreativStudio — Editorial Product & Engineering Studio Interactions
    ========================================================================== */
 
 (() => {
@@ -7,54 +7,26 @@
 
   const WHATSAPP_NUMBER = '573208246257';
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ------------------------------------------------------------------------
-     1. Footer Year
+     1. Footer Year & Header Scroll State
      ------------------------------------------------------------------------ */
-  const footerYearEl = document.getElementById('footer-year');
-  if (footerYearEl) {
-    footerYearEl.textContent = String(new Date().getFullYear());
-  }
+  const footerYear = document.getElementById('footer-year');
+  if (footerYear) footerYear.textContent = String(new Date().getFullYear());
 
-  /* ------------------------------------------------------------------------
-     2. Header Scroll State & Top Reading Progress Bar
-     ------------------------------------------------------------------------ */
   const header = document.getElementById('site-header');
-  const progressBar = document.getElementById('scroll-progress');
-  let tickingScroll = false;
-
-  function onScrollUpdate() {
-    const scrollY = window.scrollY;
-    if (header) {
-      header.classList.toggle('is-scrolled', scrollY > 32);
-    }
-    if (progressBar) {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
-      progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-    }
-    tickingScroll = false;
-  }
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!tickingScroll) {
-        tickingScroll = true;
-        requestAnimationFrame(onScrollUpdate);
-      }
-    },
-    { passive: true }
-  );
-  onScrollUpdate();
+  const onScroll = () => {
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 12);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
   /* ------------------------------------------------------------------------
-     3. Reveal on Scroll & Scroll-Spy (IntersectionObserver)
+     2. Below-the-Fold Reveal & Active Nav Scroll-Spy
      ------------------------------------------------------------------------ */
-  const revealItems = document.querySelectorAll('.reveal');
+  const reveals = document.querySelectorAll('.reveal');
   if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-    revealItems.forEach((el) => el.classList.add('is-visible'));
+    reveals.forEach((el) => el.classList.add('is-visible'));
   } else {
     const io = new IntersectionObserver(
       (entries, observer) => {
@@ -65,18 +37,17 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.06, rootMargin: '0px 0px -28px 0px' }
     );
-    revealItems.forEach((el) => io.observe(el));
+    reveals.forEach((el) => io.observe(el));
   }
 
-  const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+  const navLinks = Array.from(document.querySelectorAll('.site-nav a[href^="#"]'));
   if (navLinks.length && 'IntersectionObserver' in window) {
-    const sectionMap = navLinks
+    const map = navLinks
       .map((link) => {
-        const id = link.getAttribute('href').slice(1);
-        const section = document.getElementById(id);
-        return section ? { link, section } : null;
+        const el = document.getElementById(link.getAttribute('href').slice(1));
+        return el ? { link, el } : null;
       })
       .filter(Boolean);
 
@@ -84,171 +55,16 @@
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
-          const id = entry.target.id;
-          sectionMap.forEach(({ link, section }) => {
-            link.classList.toggle('is-current', section.id === id);
-          });
+          map.forEach(({ link, el }) => link.classList.toggle('is-current', el.id === entry.target.id));
         });
       },
-      { rootMargin: '-32% 0px -56% 0px', threshold: 0 }
+      { rootMargin: '-30% 0px -55% 0px', threshold: 0 }
     );
-    sectionMap.forEach(({ section }) => spy.observe(section));
+    map.forEach(({ el }) => spy.observe(el));
   }
 
   /* ------------------------------------------------------------------------
-     4. Hero Interactive Canvas (Subtle Reactive Obsidian + Amber Mesh)
-     ------------------------------------------------------------------------ */
-  const canvas = document.getElementById('hero-canvas');
-  if (canvas && canvas.getContext && !prefersReducedMotion) {
-    const ctx = canvas.getContext('2d', { alpha: true });
-    const heroSection = document.getElementById('inicio');
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
-    let rafId = null;
-    let isHeroVisible = true;
-    let time = 0;
-
-    const pointer = { x: 0.72, y: 0.32, tx: 0.72, ty: 0.32 };
-    const isMobile = () => window.innerWidth < 768;
-
-    const blobs = [
-      { rx: 0.74, ry: 0.28, r: 0.42, speed: 0.38, phase: 0, color: 'rgba(245, 158, 11, 0.12)' },
-      { rx: 0.22, ry: 0.74, r: 0.44, speed: 0.28, phase: 2.2, color: 'rgba(245, 158, 11, 0.05)' },
-      { rx: 0.56, ry: 0.54, r: 0.48, speed: 0.24, phase: 4.1, color: 'rgba(35, 42, 62, 0.48)' },
-    ];
-
-    function resizeCanvas() {
-      if (!heroSection) return;
-      const rect = heroSection.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.25 : 1.75);
-      width = Math.max(1, Math.floor(rect.width));
-      height = Math.max(1, Math.floor(rect.height));
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function drawFrame() {
-      if (!isHeroVisible || document.hidden) {
-        rafId = null;
-        return;
-      }
-
-      time += isMobile() ? 0.007 : 0.01;
-      pointer.x += (pointer.tx - pointer.x) * 0.04;
-      pointer.y += (pointer.ty - pointer.y) * 0.04;
-
-      ctx.clearRect(0, 0, width, height);
-
-      const minDim = Math.min(width, height);
-      const maxDim = Math.max(width, height);
-
-      blobs.forEach((b, idx) => {
-        const swayX = Math.sin(time * b.speed + b.phase) * 0.05;
-        const swayY = Math.cos(time * b.speed * 0.9 + b.phase) * 0.05;
-        const influence = idx === 0 ? 0.12 : idx === 1 ? -0.04 : 0.03;
-        const cx = (b.rx + swayX + (pointer.x - 0.5) * influence) * width;
-        const cy = (b.ry + swayY + (pointer.y - 0.5) * influence) * height;
-        const radius = b.r * maxDim;
-
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-        g.addColorStop(0, b.color);
-        g.addColorStop(1, 'rgba(12, 14, 20, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      if (!isMobile()) {
-        const gap = Math.max(72, Math.round(minDim / 11));
-        ctx.strokeStyle = 'rgba(244, 243, 239, 0.024)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (let x = gap; x < width; x += gap) {
-          ctx.moveTo(x + 0.5, 0);
-          ctx.lineTo(x + 0.5, height);
-        }
-        for (let y = gap; y < height; y += gap) {
-          ctx.moveTo(0, y + 0.5);
-          ctx.lineTo(width, y + 0.5);
-        }
-        ctx.stroke();
-      }
-
-      rafId = requestAnimationFrame(drawFrame);
-    }
-
-    function startLoop() {
-      if (!rafId && isHeroVisible && !document.hidden) {
-        rafId = requestAnimationFrame(drawFrame);
-      }
-    }
-
-    if (heroSection && isDesktopPointer) {
-      heroSection.addEventListener(
-        'pointermove',
-        (e) => {
-          const rect = heroSection.getBoundingClientRect();
-          pointer.tx = (e.clientX - rect.left) / Math.max(1, rect.width);
-          pointer.ty = (e.clientY - rect.top) / Math.max(1, rect.height);
-        },
-        { passive: true }
-      );
-    }
-
-    if ('IntersectionObserver' in window && heroSection) {
-      const heroObserver = new IntersectionObserver(
-        (entries) => {
-          isHeroVisible = entries[0].isIntersecting;
-          if (isHeroVisible) startLoop();
-        },
-        { threshold: 0.01 }
-      );
-      heroObserver.observe(heroSection);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) startLoop();
-    });
-
-    window.addEventListener('resize', resizeCanvas, { passive: true });
-    resizeCanvas();
-    startLoop();
-  }
-
-  /* ------------------------------------------------------------------------
-     5. Desktop-only Border Spotlight & Discreet Magnetic Buttons
-     ------------------------------------------------------------------------ */
-  if (isDesktopPointer && !prefersReducedMotion) {
-    document.querySelectorAll('[data-spotlight]').forEach((card) => {
-      card.addEventListener(
-        'pointermove',
-        (e) => {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
-          card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
-        },
-        { passive: true }
-      );
-    });
-
-    document.querySelectorAll('[data-magnetic]').forEach((el) => {
-      el.addEventListener('pointermove', (e) => {
-        const rect = el.getBoundingClientRect();
-        const x = e.clientX - (rect.left + rect.width / 2);
-        const y = e.clientY - (rect.top + rect.height / 2);
-        el.style.transform = `translate3d(${(x * 0.14).toFixed(1)}px, ${(y * 0.16).toFixed(1)}px, 0)`;
-      });
-      el.addEventListener('pointerleave', () => {
-        el.style.transform = '';
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     6. Mobile Navigation Menu
+     3. Mobile Navigation Overlay
      ------------------------------------------------------------------------ */
   const menuToggle = document.getElementById('menu-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
@@ -256,113 +72,156 @@
   function setMobileMenu(open) {
     if (!menuToggle || !mobileMenu) return;
     menuToggle.setAttribute('aria-expanded', String(open));
-    menuToggle.setAttribute('aria-label', open ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
+    menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
     mobileMenu.classList.toggle('is-open', open);
     mobileMenu.setAttribute('aria-hidden', String(!open));
     document.body.classList.toggle('lock-scroll', open);
-    if (!open) {
-      menuToggle.focus();
-    }
+    if (!open) menuToggle.focus();
   }
 
   if (menuToggle && mobileMenu) {
-    menuToggle.addEventListener('click', () => {
-      const isOpen = mobileMenu.classList.contains('is-open');
-      setMobileMenu(!isOpen);
-    });
-    mobileMenu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => setMobileMenu(false));
-    });
+    menuToggle.addEventListener('click', () => setMobileMenu(!mobileMenu.classList.contains('is-open')));
+    mobileMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMobileMenu(false)));
   }
 
   /* ------------------------------------------------------------------------
-     7. Project Filter Pill (Single-line)
+     4. Hero Interactive Showcase Switcher
      ------------------------------------------------------------------------ */
-  const filterBtns = Array.from(document.querySelectorAll('[data-filter]'));
-  const projectCards = Array.from(document.querySelectorAll('.project-card'));
+  const HERO_PROJECTS = [
+    {
+      label: 'Hotelería y Turismo · Abrir en vivo',
+      url: 'https://jmguerrero95.github.io/Aliso-glamping/',
+      aria: 'Abrir ALISO Glamping en vivo',
+    },
+    {
+      label: 'Salud y Estética · Abrir en vivo',
+      url: 'https://jmguerrero95.github.io/odontologia-aurea-dental/',
+      aria: 'Abrir Aurea Dental en vivo',
+    },
+    {
+      label: 'Servicios Médicos 24/7 · Abrir en vivo',
+      url: 'https://jmguerrero95.github.io/HospVeterinaria-sanlucas/',
+      aria: 'Abrir Hospital Veterinario San Lucas en vivo',
+    },
+    {
+      label: 'Bienestar y Lujo · Abrir en vivo',
+      url: 'https://jmguerrero95.github.io/soliva-spa/',
+      aria: 'Abrir SÓLIVA Casa Termal y Spa en vivo',
+    },
+  ];
 
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.dataset.filter;
-      filterBtns.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', String(active));
+  const heroTabs = Array.from(document.querySelectorAll('[data-hero-tab]'));
+  const heroSlides = Array.from(document.querySelectorAll('[data-hero-slide]'));
+  const heroFrameLink = document.getElementById('hero-frame-link');
+  const heroLiveLink = document.getElementById('hero-live-link');
+  const heroLiveLabel = document.getElementById('hero-live-label');
+  const heroShowcase = document.getElementById('hero-showcase');
+
+  let heroIdx = 0;
+  let heroTimer = null;
+  let heroPausedByUser = false;
+
+  function setHeroSlide(idx) {
+    const data = HERO_PROJECTS[idx];
+    if (!data) return;
+    heroIdx = idx;
+    heroSlides.forEach((s) => s.classList.toggle('is-active', Number(s.dataset.heroSlide) === idx));
+    heroTabs.forEach((t) => {
+      const active = Number(t.dataset.heroTab) === idx;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-pressed', String(active));
+    });
+    if (heroFrameLink) {
+      heroFrameLink.href = data.url;
+      heroFrameLink.setAttribute('aria-label', data.aria);
+    }
+    if (heroLiveLink) heroLiveLink.href = data.url;
+    if (heroLiveLabel) heroLiveLabel.textContent = data.label;
+  }
+
+  function startHeroCycle() {
+    if (prefersReducedMotion || heroPausedByUser || heroTimer) return;
+    heroTimer = setInterval(() => {
+      if (!document.hidden) setHeroSlide((heroIdx + 1) % HERO_PROJECTS.length);
+    }, 5200);
+  }
+
+  function stopHeroCycle() {
+    if (heroTimer) {
+      clearInterval(heroTimer);
+      heroTimer = null;
+    }
+  }
+
+  heroTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      heroPausedByUser = true;
+      stopHeroCycle();
+      setHeroSlide(Number(tab.dataset.heroTab));
+    });
+  });
+
+  if (heroShowcase) {
+    heroShowcase.addEventListener('mouseenter', stopHeroCycle);
+    heroShowcase.addEventListener('mouseleave', startHeroCycle);
+    startHeroCycle();
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Selected Work Filter (Todos / Webs en vivo / Software a medida)
+     ------------------------------------------------------------------------ */
+  const filterTabs = Array.from(document.querySelectorAll('[data-filter]'));
+  const workItems = Array.from(document.querySelectorAll('.work-item'));
+  const softwareSection = document.getElementById('software');
+
+  filterTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const filter = tab.dataset.filter;
+      filterTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-pressed', String(active));
       });
-      projectCards.forEach((card) => {
-        const match = filter === 'all' || card.dataset.category === filter;
-        card.classList.toggle('is-hidden', !match);
-        if (match) {
-          card.classList.add('is-visible');
+      if (filter === 'software') {
+        workItems.forEach((item) => item.classList.add('is-hidden'));
+        if (softwareSection) {
+          softwareSection.classList.remove('is-filtered-out');
+          softwareSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
         }
-      });
-      onScrollUpdate();
-    });
-  });
-
-  /* ------------------------------------------------------------------------
-     8. Per-Card Escritorio | Móvil View Switch
-     ------------------------------------------------------------------------ */
-  document.querySelectorAll('.project-card[data-view]').forEach((card) => {
-    const viewBtns = Array.from(card.querySelectorAll('[data-view-btn]'));
-    viewBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const view = btn.dataset.viewBtn;
-        card.dataset.view = view;
-        viewBtns.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', String(active));
+      } else {
+        workItems.forEach((item) => {
+          item.classList.remove('is-hidden');
+          item.classList.add('is-visible');
         });
-      });
+        if (softwareSection) {
+          softwareSection.classList.remove('is-filtered-out');
+        }
+      }
     });
   });
 
   /* ------------------------------------------------------------------------
-     9. NoctuaFlow Interactive Module Explorer (No Fake Metrics)
+     6. NoctuaFlow Module Switcher (Honest — No Fake Metrics)
      ------------------------------------------------------------------------ */
   const moduleTabs = Array.from(document.querySelectorAll('[data-module]'));
   const modulePanels = Array.from(document.querySelectorAll('[data-module-panel]'));
 
   moduleTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      const target = tab.dataset.module;
+      const key = tab.dataset.module;
       moduleTabs.forEach((t) => {
         const active = t === tab;
         t.classList.toggle('is-active', active);
         t.setAttribute('aria-pressed', String(active));
       });
-      modulePanels.forEach((panel) => {
-        const active = panel.dataset.modulePanel === target;
-        panel.hidden = !active;
-        panel.classList.toggle('is-active', active);
+      modulePanels.forEach((p) => {
+        p.hidden = p.dataset.modulePanel !== key;
       });
     });
   });
 
   /* ------------------------------------------------------------------------
-     10. Services Accordion
-     ------------------------------------------------------------------------ */
-  const serviceItems = Array.from(document.querySelectorAll('.service-item'));
-  serviceItems.forEach((item) => {
-    const trigger = item.querySelector('.service-trigger');
-    if (!trigger) return;
-    trigger.addEventListener('click', () => {
-      const willOpen = !item.classList.contains('is-open');
-      serviceItems.forEach((other) => {
-        const otherBtn = other.querySelector('.service-trigger');
-        other.classList.remove('is-open');
-        if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
-      });
-      if (willOpen) {
-        item.classList.add('is-open');
-        trigger.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-
-  /* ------------------------------------------------------------------------
-     11. Project Configurator Engine (No Prices — Scope + Delivery Time)
+     7. Scope & Timeline Configurator (NO PUBLIC PRICES)
      ------------------------------------------------------------------------ */
   const cfgState = {
     sector: 'Empresa / Servicios',
@@ -395,52 +254,47 @@
 
   function updateConfiguratorUI() {
     let extraDays = 0;
-    cfgState.extras.forEach((d) => {
-      extraDays += d;
-    });
-    const totalMin = cfgState.minDays + extraDays;
-    const totalMax = cfgState.maxDays + extraDays;
-    const durationText = formatDuration(totalMin, totalMax);
+    cfgState.extras.forEach((d) => { extraDays += d; });
+    const duration = formatDuration(cfgState.minDays + extraDays, cfgState.maxDays + extraDays);
     const extrasList = Array.from(cfgState.extras.keys());
-    const extrasText = extrasList.length ? extrasList.join(', ') : 'Ninguno seleccionado';
-    const businessName = businessInput ? businessInput.value.trim() : '';
+    const business = businessInput ? businessInput.value.trim() : '';
 
-    if (cfgEstimate) cfgEstimate.textContent = durationText;
+    if (cfgEstimate) cfgEstimate.textContent = duration;
     if (cfgEstimateSub) cfgEstimateSub.hidden = cfgState.typeKey !== 'software';
     if (cfgSumSector) cfgSumSector.textContent = cfgState.sector;
     if (cfgSumType) cfgSumType.textContent = cfgState.typeLabel;
-    if (cfgSumExtras) cfgSumExtras.textContent = extrasText;
+    if (cfgSumExtras) cfgSumExtras.textContent = extrasList.length ? extrasList.join(', ') : 'Ninguno seleccionado';
 
     const lines = [
       'Hola CreativStudio, armé mi resumen en el configurador:',
-      businessName ? `• Negocio: ${businessName}` : null,
+      business ? `• Negocio: ${business}` : null,
       `• Sector: ${cfgState.sector}`,
       `• Tipo de proyecto: ${cfgState.typeLabel}`,
       `• Extras: ${extrasList.length ? extrasList.join(', ') : 'Ninguno'}`,
-      `• Tiempo estimado: ${durationText}`,
+      `• Plazo máximo estimado: ${duration}`,
       '',
-      'Me gustaría revisar la vista previa inicial y disponibilidad.',
-    ].filter((line) => line !== null);
+      'Me gustaría validar la vista previa inicial y disponibilidad.',
+    ].filter((l) => l !== null);
 
     if (cfgWhatsappBtn) {
       cfgWhatsappBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
     }
   }
 
-  function selectSector(sectorName) {
-    cfgState.sector = sectorName;
+  function selectSector(name) {
+    cfgState.sector = name;
     sectorBtns.forEach((b) => {
-      const active = b.dataset.sector === sectorName;
+      const active = b.dataset.sector === name;
       b.classList.toggle('is-selected', active);
       b.setAttribute('aria-pressed', String(active));
     });
     updateConfiguratorUI();
   }
 
-  function selectType(typeKey) {
-    const match = typeBtns.find((b) => b.dataset.type === typeKey);
+  function selectType(key) {
+    const match = typeBtns.find((b) => b.dataset.type === key);
     if (!match) return;
-    cfgState.typeKey = typeKey;
+    cfgState.typeKey = key;
     cfgState.typeLabel = match.dataset.label;
     cfgState.minDays = Number(match.dataset.min) || 10;
     cfgState.maxDays = Number(match.dataset.max) || 15;
@@ -452,33 +306,21 @@
     updateConfiguratorUI();
   }
 
-  sectorBtns.forEach((btn) => {
-    btn.addEventListener('click', () => selectSector(btn.dataset.sector));
-  });
-
-  typeBtns.forEach((btn) => {
-    btn.addEventListener('click', () => selectType(btn.dataset.type));
-  });
-
-  extraBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const label = btn.dataset.extra;
-      const days = Number(btn.dataset.days) || 0;
+  sectorBtns.forEach((b) => b.addEventListener('click', () => selectSector(b.dataset.sector)));
+  typeBtns.forEach((b) => b.addEventListener('click', () => selectType(b.dataset.type)));
+  extraBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      const label = b.dataset.extra;
+      const days = Number(b.dataset.days) || 0;
       const selected = !cfgState.extras.has(label);
-      if (selected) {
-        cfgState.extras.set(label, days);
-      } else {
-        cfgState.extras.delete(label);
-      }
-      btn.classList.toggle('is-selected', selected);
-      btn.setAttribute('aria-pressed', String(selected));
+      if (selected) cfgState.extras.set(label, days);
+      else cfgState.extras.delete(label);
+      b.classList.toggle('is-selected', selected);
+      b.setAttribute('aria-pressed', String(selected));
       updateConfiguratorUI();
     });
   });
-
-  if (businessInput) {
-    businessInput.addEventListener('input', updateConfiguratorUI);
-  }
+  if (businessInput) businessInput.addEventListener('input', updateConfiguratorUI);
 
   document.querySelectorAll('[data-prefill-sector][data-prefill-type]').forEach((link) => {
     link.addEventListener('click', () => {
@@ -490,7 +332,7 @@
   updateConfiguratorUI();
 
   /* ------------------------------------------------------------------------
-     12. Accessible Case Study Drawer & Legal Modals (z-index: 9999)
+     8. Accessible Case Study Drawer (Escritorio | Móvil) & Legal Modals
      ------------------------------------------------------------------------ */
   const CASE_STUDIES = {
     aliso: {
@@ -502,13 +344,13 @@
       desktopAlt: 'Captura de escritorio de ALISO Glamping',
       mobileImg: 'assets/img/projects/aliso-mobile.webp',
       mobileAlt: 'Captura móvil de ALISO Glamping',
-      challenge:
-        'Reducir la dependencia de intermediarios ofreciendo una experiencia clara que permite cotizar y reservar refugios en segundos desde el celular.',
+      mobileCopy: 'Barra fija inferior con tarifa de referencia y acceso inmediato a reserva sin perder legibilidad en el selector de fechas.',
+      challenge: 'Reducir la dependencia de intermediarios ofreciendo una experiencia clara para cotizar y reservar refugios en segundos desde el celular.',
       features: [
         'Motor de reservas por fechas, huéspedes y refugio',
-        'Multimoneda COP / USD y cambio de idioma ES / EN',
-        'Cupones de descuento y desglose automático de IVA',
-        'Mapa interactivo de la finca y bonos de regalo',
+        'Conversión multimoneda COP / USD e idioma ES / EN',
+        'Validación de cupones y cálculo automático de IVA',
+        'Mapa interactivo de la finca y bonos regalo',
       ],
       prefillSector: 'Hotelería / Turismo',
       prefillType: 'interactiva',
@@ -522,12 +364,12 @@
       desktopAlt: 'Captura de escritorio de Aurea Dental',
       mobileImg: 'assets/img/projects/aurea-mobile.webp',
       mobileAlt: 'Captura móvil de Aurea Dental',
-      challenge:
-        'Generar confianza clínica inmediata y permitir que el paciente calcule sus cuotas estimadas antes de agendar valoración.',
+      mobileCopy: 'Navegación inferior con acciones rápidas para agendar valoración, escribir por WhatsApp o llamar a urgencias desde un pulgar.',
+      challenge: 'Transmitir rigor clínico y permitir que el paciente entienda sus cuotas estimadas antes de solicitar valoración.',
       features: [
-        'Calculadora de cuotas en COP según tratamiento',
-        'Agendamiento por procedimiento y especialista',
-        'Acceso directo a urgencias odontológicas y WhatsApp',
+        'Calculadora interactiva de cuotas en COP',
+        'Agendamiento por tratamiento y especialista',
+        'Acceso rápido a urgencias odontológicas y WhatsApp',
         'Documentación legal y privacidad integrada',
       ],
       prefillSector: 'Salud / Clínica',
@@ -542,13 +384,13 @@
       desktopAlt: 'Captura de escritorio del Hospital Veterinario San Lucas',
       mobileImg: 'assets/img/projects/sanlucas-mobile.webp',
       mobileAlt: 'Captura móvil del Hospital Veterinario San Lucas',
-      challenge:
-        'Ayudar a tutores a distinguir una urgencia real de una consulta programada, con navegación clara en momentos críticos.',
+      mobileCopy: 'Prioridad total a urgencias 24/7, WhatsApp y cita en línea visibles al instante cuando el tutor consulta desde el teléfono.',
+      challenge: 'Guiar en segundos a tutores de perros y gatos para distinguir urgencias reales de consultas preventivas.',
       features: [
-        'Triaje de urgencias en vivo con orientación inmediata',
-        'Calendario preventivo para perro y gato',
+        'Triaje de urgencias con orientación inmediata',
+        'Calendario preventivo separado por especie',
         'Descarga directa de citas en formato .ics',
-        'Accesos fijos de urgencia 24/7 en móvil',
+        'Accesos permanentes a guardia 24/7 en móvil',
       ],
       prefillSector: 'Veterinaria',
       prefillType: 'interactiva',
@@ -559,16 +401,16 @@
       sector: 'Bienestar y Lujo · Sitio en vivo',
       url: 'https://jmguerrero95.github.io/soliva-spa/',
       desktopImg: 'assets/img/projects/soliva-desktop.webp',
-      desktopAlt: 'Captura de escritorio de SÓLIVA Casa Termal y Spa',
+      desktopAlt: 'Captura de escritorio de SÓLIVA Casa Termal & Spa',
       mobileImg: 'assets/img/projects/soliva-mobile.webp',
-      mobileAlt: 'Captura móvil de SÓLIVA Casa Termal y Spa',
-      challenge:
-        'Traducir la calma de una casa termal en una web que guíe hacia el ritual ideal, bonos regalo y membresías.',
+      mobileAlt: 'Captura móvil de SÓLIVA Casa Termal & Spa',
+      mobileCopy: 'Ritmo visual sereno adaptado a pantalla vertical con reserva directa y acceso limpio a la carta de rituales.',
+      challenge: 'Traducir la calma de una casa termal en una web que recomiende rituales, facilite bonos regalo y presente membresías.',
       features: [
         'Circuito termal interactivo de 5 salas',
-        'Concierge sensorial para recomendar tratamientos',
+        'Concierge sensorial para elegir experiencias',
         'Bonos regalo con dedicatoria personalizada',
-        'Planes de membresía y horarios claros',
+        'Membresías y horarios visibles en portada',
       ],
       prefillSector: 'Spa / Bienestar',
       prefillType: 'interactiva',
@@ -580,45 +422,58 @@
   const drawerCode = document.getElementById('drawer-code');
   const drawerTitle = document.getElementById('drawer-title');
   const drawerSector = document.getElementById('drawer-sector');
-  const drawerDesktopImg = document.getElementById('drawer-img-desktop');
-  const drawerMobileImg = document.getElementById('drawer-img-mobile');
+  const drawerPreviewDesktop = document.getElementById('drawer-preview-desktop');
+  const drawerPreviewMobile = document.getElementById('drawer-preview-mobile');
+  const drawerImgDesktop = document.getElementById('drawer-img-desktop');
+  const drawerImgMobile = document.getElementById('drawer-img-mobile');
+  const drawerMobileCopy = document.getElementById('drawer-mobile-copy');
   const drawerChallenge = document.getElementById('drawer-challenge');
   const drawerFeatures = document.getElementById('drawer-features');
   const drawerLiveLink = document.getElementById('drawer-live-link');
   const drawerSimilarBtn = document.getElementById('drawer-similar-btn');
+  const drawerViewBtns = Array.from(document.querySelectorAll('[data-drawer-view]'));
 
   let activeDialog = null;
-  let lastTriggerEl = null;
+  let lastTrigger = null;
   let currentCaseKey = null;
 
-  function openDialog(dialogEl, triggerEl) {
-    if (!dialogEl || !backdrop) return;
-    lastTriggerEl = triggerEl || document.activeElement;
-    activeDialog = dialogEl;
-    backdrop.classList.add('is-open');
-    backdrop.setAttribute('aria-hidden', 'false');
-    dialogEl.classList.add('is-open');
-    dialogEl.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('lock-scroll');
-    const closeBtn = dialogEl.querySelector('[data-close-dialog]');
-    if (closeBtn) {
-      setTimeout(() => closeBtn.focus(), 60);
-    }
+  function setDrawerView(view) {
+    const isMobile = view === 'mobile';
+    if (drawerPreviewDesktop) drawerPreviewDesktop.hidden = isMobile;
+    if (drawerPreviewMobile) drawerPreviewMobile.hidden = !isMobile;
+    drawerViewBtns.forEach((b) => {
+      const active = b.dataset.drawerView === view;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
   }
 
-  function closeActiveDialog(restoreFocus = true) {
+  drawerViewBtns.forEach((b) => b.addEventListener('click', () => setDrawerView(b.dataset.drawerView)));
+
+  function openDialog(el, trigger) {
+    if (!el || !backdrop) return;
+    lastTrigger = trigger || document.activeElement;
+    activeDialog = el;
+    backdrop.classList.add('is-open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    el.classList.add('is-open');
+    el.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lock-scroll');
+    const closeBtn = el.querySelector('[data-close-dialog]');
+    if (closeBtn) setTimeout(() => closeBtn.focus(), 50);
+  }
+
+  function closeDialog(restore = true) {
     if (!activeDialog || !backdrop) return;
     activeDialog.classList.remove('is-open');
     activeDialog.setAttribute('aria-hidden', 'true');
     backdrop.classList.remove('is-open');
     backdrop.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('lock-scroll');
-    const toFocus = lastTriggerEl;
+    const toFocus = lastTrigger;
     activeDialog = null;
-    lastTriggerEl = null;
-    if (restoreFocus && toFocus && typeof toFocus.focus === 'function') {
-      toFocus.focus();
-    }
+    lastTrigger = null;
+    if (restore && toFocus && typeof toFocus.focus === 'function') toFocus.focus();
   }
 
   document.querySelectorAll('[data-open-case]').forEach((btn) => {
@@ -630,21 +485,13 @@
       if (drawerCode) drawerCode.textContent = data.code;
       if (drawerTitle) drawerTitle.textContent = data.title;
       if (drawerSector) drawerSector.textContent = data.sector;
-      if (drawerDesktopImg) {
-        drawerDesktopImg.src = data.desktopImg;
-        drawerDesktopImg.alt = data.desktopAlt;
-      }
-      if (drawerMobileImg) {
-        drawerMobileImg.src = data.mobileImg;
-        drawerMobileImg.alt = data.mobileAlt;
-      }
+      if (drawerImgDesktop) { drawerImgDesktop.src = data.desktopImg; drawerImgDesktop.alt = data.desktopAlt; }
+      if (drawerImgMobile) { drawerImgMobile.src = data.mobileImg; drawerImgMobile.alt = data.mobileAlt; }
+      if (drawerMobileCopy) drawerMobileCopy.textContent = data.mobileCopy;
       if (drawerChallenge) drawerChallenge.textContent = data.challenge;
-      if (drawerFeatures) {
-        drawerFeatures.innerHTML = data.features.map((f) => `<li>${f}</li>`).join('');
-      }
-      if (drawerLiveLink) {
-        drawerLiveLink.href = data.url;
-      }
+      if (drawerFeatures) drawerFeatures.innerHTML = data.features.map((f) => `<li>${f}</li>`).join('');
+      if (drawerLiveLink) drawerLiveLink.href = data.url;
+      setDrawerView('desktop');
       openDialog(caseDrawer, btn);
     });
   });
@@ -652,15 +499,12 @@
   if (drawerSimilarBtn) {
     drawerSimilarBtn.addEventListener('click', () => {
       const data = CASE_STUDIES[currentCaseKey];
-      closeActiveDialog(false);
+      closeDialog(false);
       if (data) {
         selectSector(data.prefillSector);
         selectType(data.prefillType);
       }
-      const target = document.getElementById('cotizador');
-      if (target) {
-        target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      }
+      document.getElementById('cotizador')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     });
   }
 
@@ -671,24 +515,13 @@
     });
   });
 
-  document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
-    btn.addEventListener('click', () => closeActiveDialog(true));
-  });
-
-  if (backdrop) {
-    backdrop.addEventListener('click', () => closeActiveDialog(true));
-  }
-
-  function getFocusable(container) {
-    return Array.from(
-      container.querySelectorAll(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      )
-    ).filter((el) => el.offsetParent !== null);
-  }
+  document.querySelectorAll('[data-close-dialog]').forEach((btn) => btn.addEventListener('click', () => closeDialog(true)));
+  if (backdrop) backdrop.addEventListener('click', () => closeDialog(true));
 
   function trapFocus(container, e) {
-    const focusables = getFocusable(container);
+    const focusables = Array.from(
+      container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => el.offsetParent !== null);
     if (!focusables.length) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
@@ -703,19 +536,11 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (activeDialog) {
-        closeActiveDialog(true);
-      } else if (mobileMenu && mobileMenu.classList.contains('is-open')) {
-        setMobileMenu(false);
-      }
-      return;
-    }
-    if (e.key === 'Tab') {
-      if (activeDialog) {
-        trapFocus(activeDialog, e);
-      } else if (mobileMenu && mobileMenu.classList.contains('is-open')) {
-        trapFocus(mobileMenu, e);
-      }
+      if (activeDialog) closeDialog(true);
+      else if (mobileMenu?.classList.contains('is-open')) setMobileMenu(false);
+    } else if (e.key === 'Tab') {
+      if (activeDialog) trapFocus(activeDialog, e);
+      else if (mobileMenu?.classList.contains('is-open')) trapFocus(mobileMenu, e);
     }
   });
 })();
