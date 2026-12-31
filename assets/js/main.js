@@ -84,7 +84,8 @@
     menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
     mobileMenu.classList.toggle('is-open', open);
     mobileMenu.setAttribute('aria-hidden', String(!open));
-    document.body.classList.toggle('lock-scroll', open);
+    document.documentElement.classList.toggle('lock-scroll', open);
+    document.body.classList.toggle('menu-open', open);
     if (!open) menuToggle.focus();
   }
   if (menuToggle && mobileMenu) {
@@ -489,7 +490,7 @@
     const s18MosaicImgs = s18Mosaic ? Array.from(s18Mosaic.querySelectorAll('img')) : [];
     const s18Outro = document.getElementById('sr-outro');
 
-    const isMobileSr = () => window.innerWidth <= 768;
+    const isMobileSr = () => window.innerWidth <= 767;
 
     function animateScene(idx, p, localT) {
       const enter = easeOutExpo(clamp01(localT / 0.65));
@@ -755,6 +756,14 @@
     } else {
       renderShowreelAt(0.0);
       if ('IntersectionObserver' in window) {
+        // Preload showreel scene images cleanly as user approaches the fold
+        const preloadIO = new IntersectionObserver((entries, observer) => {
+          if (!entries[0].isIntersecting) return;
+          showreelEl.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
+          observer.disconnect();
+        }, { rootMargin: '400px 0px' });
+        preloadIO.observe(showreelEl);
+
         new IntersectionObserver((entries) => {
           srInView = entries[0].isIntersecting;
           if (srInView) startSr();
@@ -776,7 +785,7 @@
 
     function applyShowreelExpand() {
       srExpandRaf = null;
-      if (!showreelOuter || window.innerWidth <= 768 || prefersReducedMotion) {
+      if (!showreelOuter || window.innerWidth <= 767 || prefersReducedMotion) {
         showreelEl.style.transform = '';
         showreelEl.style.borderRadius = '';
         return;
@@ -802,13 +811,15 @@
     window.addEventListener('resize', scheduleShowreelExpand, { passive: true });
     applyShowreelExpand();
 
-    // Deterministic scrubber hook for automated visual QA
-    window.__setShowreelTime = (sec) => {
-      srDebugPaused = true;
-      stopSr();
-      srTime = ((Number(sec) || 0) % SHOWREEL_DURATION + SHOWREEL_DURATION) % SHOWREEL_DURATION;
-      renderShowreelAt(srTime);
-    };
+    // Local-only deterministic scrubber hook for visual QA
+    if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+      window.__setShowreelTime = (sec) => {
+        srDebugPaused = true;
+        stopSr();
+        srTime = ((Number(sec) || 0) % SHOWREEL_DURATION + SHOWREEL_DURATION) % SHOWREEL_DURATION;
+        renderShowreelAt(srTime);
+      };
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -998,14 +1009,14 @@
       const rect = nfTicker.getBoundingClientRect();
       if (rect.width <= 0) return;
       const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
-      if (nx > 0.20) {
-        const p = Math.pow((nx - 0.20) / 0.80, 1.35);
-        nfTargetVel = -p * 560;
+      if (nx > 0.42) {
+        const p = Math.pow((nx - 0.42) / 0.58, 1.3);
+        nfTargetVel = -p * 540;
         nfTicker.classList.add('is-gliding-right');
         nfTicker.classList.remove('is-gliding-left');
-      } else if (nx < -0.20) {
-        const p = Math.pow((-nx - 0.20) / 0.80, 1.35);
-        nfTargetVel = p * 560;
+      } else if (nx < -0.42) {
+        const p = Math.pow((-nx - 0.42) / 0.58, 1.3);
+        nfTargetVel = p * 540;
         nfTicker.classList.add('is-gliding-left');
         nfTicker.classList.remove('is-gliding-right');
       } else {
@@ -1013,6 +1024,12 @@
         nfTicker.classList.remove('is-gliding-left', 'is-gliding-right');
       }
     };
+
+    nfTrack.addEventListener('pointerdown', () => {
+      if (!nfDesktopActive) return;
+      nfTargetVel = 0;
+      nfVel *= 0.2;
+    }, { passive: true });
 
     nfTicker.addEventListener('pointermove', (e) => {
       if (!nfDesktopActive || e.pointerType !== 'mouse') return;
@@ -1080,6 +1097,8 @@
     if (!item || !nfLbImg) return;
     nfLbImg.src = item.src;
     nfLbImg.alt = item.alt;
+    nfLbImg.width = item.isMobile ? 780 : 1440;
+    nfLbImg.height = item.isMobile ? 1688 : 900;
     nfLbFig?.classList.toggle('is-mobile', item.isMobile);
     if (nfLbIndex) nfLbIndex.textContent = item.indexLabel;
     if (nfLbTitle) nfLbTitle.textContent = item.title;
@@ -1092,14 +1111,14 @@
     nfLbPrevFocus = trigger || document.activeElement;
     renderNfLightbox(idx);
     nfLb.hidden = false;
-    document.body.classList.add('lock-scroll');
+    document.documentElement.classList.add('lock-scroll');
     setTimeout(() => nfLbClose?.focus(), 40);
   }
 
   function closeNfLightbox() {
     if (!nfLb || nfLb.hidden) return;
     nfLb.hidden = true;
-    document.body.classList.remove('lock-scroll');
+    document.documentElement.classList.remove('lock-scroll');
     const prev = nfLbPrevFocus;
     nfLbPrevFocus = null;
     if (prev?.focus) prev.focus();
@@ -1279,14 +1298,14 @@
     activeDialog = el;
     backdrop.classList.add('is-open'); backdrop.setAttribute('aria-hidden', 'false');
     el.classList.add('is-open'); el.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('lock-scroll');
+    document.documentElement.classList.add('lock-scroll');
     setTimeout(() => el.querySelector('[data-close-dialog]')?.focus(), 50);
   }
   function closeDialog(restore = true) {
     if (!activeDialog || !backdrop) return;
     activeDialog.classList.remove('is-open'); activeDialog.setAttribute('aria-hidden', 'true');
     backdrop.classList.remove('is-open'); backdrop.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('lock-scroll');
+    document.documentElement.classList.remove('lock-scroll');
     const prev = lastTrigger; activeDialog = null; lastTrigger = null;
     if (restore && prev?.focus) prev.focus();
   }
@@ -1303,7 +1322,12 @@
     const preloadMobile = new Image(); preloadMobile.src = c.mImg;
     document.getElementById('drawer-mobile-copy').textContent = c.mCopy;
     document.getElementById('drawer-challenge').textContent = c.challenge;
-    document.getElementById('drawer-features').innerHTML = c.features.map((f) => `<li>${f}</li>`).join('');
+    const featList = document.getElementById('drawer-features');
+    featList.replaceChildren(...c.features.map((f) => {
+      const li = document.createElement('li');
+      li.textContent = f;
+      return li;
+    }));
     document.getElementById('drawer-live-link').href = c.url;
     setDrawerView('desktop');
     openDialog(drawer, btn);
