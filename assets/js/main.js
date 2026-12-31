@@ -480,7 +480,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     8. NoctuaFlow Full-Bleed Dynamic Carousel & Lightbox
+     8. NoctuaFlow Clay-Style Infinite Mouse-Glide Ticker & Lightbox
      ------------------------------------------------------------------------ */
   const NOCTUA_SLIDES = [
     {
@@ -488,7 +488,7 @@
       alt: 'Captura real del Panel del Dueño en NoctuaFlow con ventas netas, utilidad bruta y top productos',
       indexLabel: '01 / 07 · Panel del Dueño',
       title: 'Control financiero en vivo',
-      desc: 'Ventas netas, utilidad bruta, costo COGS y curva horaria del turno en una sola vista.',
+      desc: 'Ventas netas, utilidad bruta, COGS y curva horaria del turno.',
       isMobile: false,
     },
     {
@@ -496,7 +496,7 @@
       alt: 'Captura móvil real de Salón y Barra en NoctuaFlow desde el celular del mesero',
       indexLabel: '02 / 07 · App Mesero',
       title: 'Salón desde el celular',
-      desc: 'Zonas, mesas libres u ocupadas y cuentas abiertas sin depender de un computador fijo.',
+      desc: 'Zonas, mesas ocupadas y cuentas abiertas en la mano.',
       isMobile: true,
     },
     {
@@ -504,7 +504,7 @@
       alt: 'Captura real del módulo de Salón y Barra en NoctuaFlow con mesas por zona y cuentas abiertas',
       indexLabel: '03 / 07 · Salón y Barra',
       title: 'Mesas, zonas y plano 2D',
-      desc: 'Gestión de Salón Principal, Barra y VIP con unión de cuentas y botón de Barra Rápida.',
+      desc: 'Salón Principal, Barra y VIP con unión de cuentas y Barra Rápida.',
       isMobile: false,
     },
     {
@@ -512,7 +512,7 @@
       alt: 'Captura real de Taquilla Express y Cover Consumible QR en NoctuaFlow',
       indexLabel: '04 / 07 · Taquilla Express',
       title: 'Cover consumible con QR',
-      desc: 'Emisión de pases únicos con PDF instantáneo, control de aforo y promotores RRPP.',
+      desc: 'Pases únicos con PDF instantáneo, aforo y promotores RRPP.',
       isMobile: false,
     },
     {
@@ -520,7 +520,7 @@
       alt: 'Captura móvil real de Barra Rápida y toma de comandas en NoctuaFlow',
       indexLabel: '05 / 07 · Barra Rápida',
       title: 'Comandas al instante',
-      desc: 'Toma de pedidos táctil por categoría con stock visible, pre-cuenta y cobro directo.',
+      desc: 'Pedidos táctiles con stock visible, pre-cuenta y cobro directo.',
       isMobile: true,
     },
     {
@@ -528,26 +528,26 @@
       alt: 'Captura real del módulo de Reportes y Rentabilidad en NoctuaFlow con margen bruto y recaudo por método',
       indexLabel: '06 / 07 · Reportes',
       title: 'Rentabilidad y recaudo real',
-      desc: 'Margen bruto porcentual, cierre por Efectivo, Nequi o datáfono y ventas por categoría.',
+      desc: 'Margen bruto y cierre por Efectivo, Nequi o datáfono.',
       isMobile: false,
     },
     {
       src: 'assets/img/projects/noctuaflow-admin.webp',
       alt: 'Captura real de la consola Multi-Sede y Franquicias de NoctuaFlow',
       indexLabel: '07 / 07 · Multi-Sede',
-      title: 'Consola de locales y franquicias',
-      desc: 'Administración central de sedes, planes, módulos activos y credenciales en todo el país.',
+      title: 'Locales y franquicias',
+      desc: 'Control central de sedes, planes, módulos y credenciales.',
       isMobile: false,
     },
   ];
 
-  const nfTrack = document.getElementById('nf-carousel-track');
+  const nfTicker = document.getElementById('nf-ticker');
+  const nfViewport = document.getElementById('nf-ticker-viewport');
+  const nfTrack = document.getElementById('nf-ticker-track');
+  const nfSet = document.getElementById('nf-ticker-set');
   const nfSection = document.getElementById('software');
-  const nfCounter = document.getElementById('nf-counter');
-  const nfProgress = document.getElementById('nf-progress-fill');
-  const nfPrevBtn = document.getElementById('nf-prev');
-  const nfNextBtn = document.getElementById('nf-next');
-  const nfSlides = nfTrack ? Array.from(nfTrack.querySelectorAll('.nf-slide')) : [];
+  const nfEdgeLeft = document.getElementById('nf-edge-left');
+  const nfEdgeRight = document.getElementById('nf-edge-right');
 
   const nfLb = document.getElementById('nf-lightbox');
   const nfLbImg = document.getElementById('nf-lb-img');
@@ -559,153 +559,167 @@
   const nfLbPrev = document.getElementById('nf-lb-prev');
   const nfLbNext = document.getElementById('nf-lb-next');
 
-  let nfActiveIdx = 0;
-  let nfScrollRaf = null;
-  let nfUserTookControl = false;
-  let nfIsHovered = false;
-  let nfIsDragging = false;
-  let nfInView = false;
-  let nfDragDist = 0;
-  let nfAutoTimer = null;
   let nfLbIdx = 0;
   let nfLbPrevFocus = null;
+  let nfInView = false;
+  let nfRaf = null;
+  let nfLastTs = 0;
+  let nfSetWidth = 0;
+  let nfOffset = -60;
+  let nfVel = 0;
+  let nfTargetVel = -26;
+  let nfDesktopActive = false;
 
-  function pad2(n) {
-    return String(n).padStart(2, '0');
+  const desktopTickerMQ = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)');
+
+  function measureNfSet() {
+    if (!nfSet) return;
+    nfSetWidth = nfSet.getBoundingClientRect().width;
   }
 
-  function nfLeadPad() {
-    if (!nfTrack) return 0;
-    return parseFloat(getComputedStyle(nfTrack).paddingLeft) || 0;
+  function ensureNfClone() {
+    if (!nfTrack || !nfSet) return;
+    if (nfTrack.querySelector('.nf-ticker-set--clone')) return;
+    const clone = nfSet.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.classList.add('nf-ticker-set--clone');
+    clone.setAttribute('aria-hidden', 'true');
+    clone.querySelectorAll('button, a, [tabindex]').forEach((el) => el.setAttribute('tabindex', '-1'));
+    nfTrack.appendChild(clone);
   }
 
-  function updateNfHud() {
-    nfScrollRaf = null;
-    if (!nfTrack || !nfSlides.length) return;
-    const maxScroll = Math.max(1, nfTrack.scrollWidth - nfTrack.clientWidth);
-    const ratio = Math.min(1, Math.max(0, nfTrack.scrollLeft / maxScroll));
-    const minBar = 100 / nfSlides.length;
-    if (nfProgress) nfProgress.style.width = `${(minBar + (100 - minBar) * ratio).toFixed(2)}%`;
-
-    const lead = nfTrack.scrollLeft + nfLeadPad();
-    let best = 0;
-    let bestDist = Infinity;
-    nfSlides.forEach((s, i) => {
-      const dist = Math.abs(s.offsetLeft - lead);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = i;
-      }
-    });
-    if (nfTrack.scrollLeft >= maxScroll - 8) best = nfSlides.length - 1;
-    nfActiveIdx = best;
-    if (nfCounter) nfCounter.textContent = `${pad2(best + 1)} / ${pad2(nfSlides.length)}`;
+  function applyNfTransform() {
+    if (!nfTrack || nfSetWidth <= 0) return;
+    while (nfOffset <= -nfSetWidth) nfOffset += nfSetWidth;
+    while (nfOffset > 0) nfOffset -= nfSetWidth;
+    nfTrack.style.transform = `translate3d(${nfOffset.toFixed(2)}px, 0, 0)`;
   }
 
-  function scrollToNfSlide(idx) {
-    if (!nfTrack || !nfSlides.length) return;
-    const total = nfSlides.length;
-    const target = ((idx % total) + total) % total;
-    const slide = nfSlides[target];
-    const maxScroll = Math.max(0, nfTrack.scrollWidth - nfTrack.clientWidth);
-    const dest = target === total - 1
-      ? maxScroll
-      : Math.min(maxScroll, Math.max(0, slide.offsetLeft - nfLeadPad()));
-    nfTrack.scrollTo({ left: dest, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-    nfActiveIdx = target;
-    if (nfCounter) nfCounter.textContent = `${pad2(target + 1)} / ${pad2(total)}`;
-  }
-
-  function stopNfAuto() {
-    if (nfAutoTimer) {
-      clearInterval(nfAutoTimer);
-      nfAutoTimer = null;
-    }
-  }
-
-  function takeNfControl() {
-    nfUserTookControl = true;
-    stopNfAuto();
-  }
-
-  function maybeStartNfAuto() {
-    if (prefersReducedMotion || nfUserTookControl || !nfInView || nfIsHovered || nfIsDragging || (nfLb && !nfLb.hidden)) {
+  function tickNf(ts) {
+    if (!nfDesktopActive || !nfInView || document.hidden || (nfLb && !nfLb.hidden)) {
+      nfRaf = null;
+      nfLastTs = 0;
       return;
     }
-    if (nfAutoTimer) return;
-    nfAutoTimer = setInterval(() => {
-      if (document.hidden || nfUserTookControl || !nfInView || nfIsHovered || nfIsDragging || (nfLb && !nfLb.hidden)) return;
-      scrollToNfSlide(nfActiveIdx + 1);
-    }, 5500);
+    if (!nfLastTs) nfLastTs = ts;
+    const dt = Math.min(0.05, (ts - nfLastTs) / 1000);
+    nfLastTs = ts;
+
+    if (nfSetWidth <= 0) measureNfSet();
+    const ease = 1 - Math.exp(-dt * 5.2);
+    nfVel += (nfTargetVel - nfVel) * ease;
+    nfOffset += nfVel * dt;
+    applyNfTransform();
+
+    nfRaf = requestAnimationFrame(tickNf);
   }
 
-  if (nfTrack) {
-    nfTrack.addEventListener('scroll', () => {
-      if (!nfScrollRaf) nfScrollRaf = requestAnimationFrame(updateNfHud);
+  function startNfLoop() {
+    if (!nfDesktopActive || !nfInView || document.hidden || (nfLb && !nfLb.hidden) || nfRaf) return;
+    nfLastTs = 0;
+    nfRaf = requestAnimationFrame(tickNf);
+  }
+
+  function stopNfLoop() {
+    if (nfRaf) {
+      cancelAnimationFrame(nfRaf);
+      nfRaf = null;
+      nfLastTs = 0;
+    }
+  }
+
+  function syncNfMode() {
+    nfDesktopActive = desktopTickerMQ.matches && !prefersReducedMotion;
+    if (nfDesktopActive) {
+      ensureNfClone();
+      measureNfSet();
+      applyNfTransform();
+      startNfLoop();
+    } else {
+      stopNfLoop();
+      nfTicker?.classList.remove('is-gliding-left', 'is-gliding-right');
+      if (nfTrack) nfTrack.style.transform = '';
+    }
+  }
+
+  if (nfTicker && nfTrack && nfSet) {
+    const updatePointerGlide = (clientX) => {
+      const rect = nfTicker.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
+      if (nx > 0.20) {
+        const p = Math.pow((nx - 0.20) / 0.80, 1.35);
+        nfTargetVel = -p * 560;
+        nfTicker.classList.add('is-gliding-right');
+        nfTicker.classList.remove('is-gliding-left');
+      } else if (nx < -0.20) {
+        const p = Math.pow((-nx - 0.20) / 0.80, 1.35);
+        nfTargetVel = p * 560;
+        nfTicker.classList.add('is-gliding-left');
+        nfTicker.classList.remove('is-gliding-right');
+      } else {
+        nfTargetVel = 0;
+        nfTicker.classList.remove('is-gliding-left', 'is-gliding-right');
+      }
+    };
+
+    nfTicker.addEventListener('pointermove', (e) => {
+      if (!nfDesktopActive || e.pointerType !== 'mouse') return;
+      updatePointerGlide(e.clientX);
+      startNfLoop();
     }, { passive: true });
 
-    nfTrack.addEventListener('pointerenter', () => { nfIsHovered = true; stopNfAuto(); });
-    nfTrack.addEventListener('pointerleave', () => { nfIsHovered = false; maybeStartNfAuto(); });
-    nfTrack.addEventListener('touchstart', takeNfControl, { passive: true });
-    nfTrack.addEventListener('wheel', (e) => {
-      if (Math.abs(e.deltaX) > 4) takeNfControl();
-    }, { passive: true });
-
-    nfTrack.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); takeNfControl(); scrollToNfSlide(nfActiveIdx + 1); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); takeNfControl(); scrollToNfSlide(nfActiveIdx - 1); }
+    nfTicker.addEventListener('pointerleave', () => {
+      nfTargetVel = -26;
+      nfTicker.classList.remove('is-gliding-left', 'is-gliding-right');
     });
 
-    if (isFinePointer) {
-      let startX = 0;
-      let startScroll = 0;
-      let pointerActive = false;
+    nfEdgeLeft?.addEventListener('click', () => {
+      if (!nfDesktopActive) return;
+      nfVel += 750;
+      startNfLoop();
+    });
 
-      nfTrack.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0) return;
-        pointerActive = true;
-        nfDragDist = 0;
-        startX = e.clientX;
-        startScroll = nfTrack.scrollLeft;
-      });
+    nfEdgeRight?.addEventListener('click', () => {
+      if (!nfDesktopActive) return;
+      nfVel -= 750;
+      startNfLoop();
+    });
 
-      window.addEventListener('pointermove', (e) => {
-        if (!pointerActive) return;
-        const dx = e.clientX - startX;
-        nfDragDist = Math.max(nfDragDist, Math.abs(dx));
-        if (nfDragDist > 6 && !nfIsDragging) {
-          nfIsDragging = true;
-          nfTrack.classList.add('is-dragging');
-          takeNfControl();
-        }
-        if (nfIsDragging) {
-          nfTrack.scrollLeft = startScroll - dx;
-        }
-      });
-
-      window.addEventListener('pointerup', () => {
-        if (!pointerActive) return;
-        pointerActive = false;
-        if (nfIsDragging) {
-          nfIsDragging = false;
-          nfTrack.classList.remove('is-dragging');
-        }
-      });
-    }
-
-    nfPrevBtn?.addEventListener('click', () => { takeNfControl(); scrollToNfSlide(nfActiveIdx - 1); });
-    nfNextBtn?.addEventListener('click', () => { takeNfControl(); scrollToNfSlide(nfActiveIdx + 1); });
+    nfViewport?.addEventListener('keydown', (e) => {
+      if (!nfDesktopActive) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); nfVel -= 750; startNfLoop(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); nfVel += 750; startNfLoop(); }
+    });
 
     if (nfSection && 'IntersectionObserver' in window) {
       new IntersectionObserver((entries) => {
         nfInView = entries[0].isIntersecting;
-        if (nfInView) maybeStartNfAuto();
-        else stopNfAuto();
-      }, { threshold: 0.25 }).observe(nfSection);
+        if (nfInView) {
+          measureNfSet();
+          startNfLoop();
+        } else {
+          stopNfLoop();
+        }
+      }, { threshold: 0.08 }).observe(nfSection);
     }
 
-    window.addEventListener('resize', updateNfHud, { passive: true });
-    updateNfHud();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopNfLoop();
+      else startNfLoop();
+    });
+
+    window.addEventListener('resize', () => {
+      measureNfSet();
+      syncNfMode();
+    }, { passive: true });
+
+    if (desktopTickerMQ.addEventListener) desktopTickerMQ.addEventListener('change', syncNfMode);
+    nfSet.querySelectorAll('img').forEach((img) => {
+      if (!img.complete) img.addEventListener('load', measureNfSet, { once: true });
+    });
+
+    syncNfMode();
   }
 
   function renderNfLightbox(idx) {
@@ -723,7 +737,7 @@
 
   function openNfLightbox(idx, trigger) {
     if (!nfLb) return;
-    takeNfControl();
+    stopNfLoop();
     nfLbPrevFocus = trigger || document.activeElement;
     renderNfLightbox(idx);
     nfLb.hidden = false;
@@ -738,17 +752,14 @@
     const prev = nfLbPrevFocus;
     nfLbPrevFocus = null;
     if (prev?.focus) prev.focus();
+    startNfLoop();
   }
 
-  document.querySelectorAll('[data-nf-open]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      if (nfDragDist > 8) {
-        e.preventDefault();
-        nfDragDist = 0;
-        return;
-      }
-      openNfLightbox(Number(btn.dataset.nfOpen), btn);
-    });
+  // Event delegation works for both original set and cloned seamless loop set
+  nfTrack?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-nf-open]');
+    if (!btn) return;
+    openNfLightbox(Number(btn.dataset.nfOpen), btn);
   });
 
   document.querySelectorAll('[data-nf-close]').forEach((el) => {

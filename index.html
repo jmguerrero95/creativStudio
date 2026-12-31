@@ -333,7 +333,7 @@
     </section>
 
     <!-- ==================================================================
-         FULL-BLEED DARK SHOWCASE — NOCTUAFLOW (Clay-style Staggered Carousel)
+         FULL-BLEED DARK SHOWCASE — NOCTUAFLOW (Clay-style Infinite Mouse-Glide)
          ================================================================== -->
     <section class="noctua-showcase" id="software" aria-labelledby="software-title">
       <div class="container">
@@ -342,7 +342,7 @@
             <span class="noctua-kicker">Software propio · En producción</span>
             <h2 class="noctua-title" id="software-title">NoctuaFlow</h2>
             <p class="noctua-lead">
-              Plataforma POS y operación multi-sede real para bares, discotecas y gastrobares: ventas, mesas, taquilla QR, rentabilidad y control central.
+              Plataforma POS y operación multi-sede real: ventas, mesas, taquilla QR, rentabilidad y franquicias.
             </p>
           </div>
           <div class="noctua-head-actions">
@@ -356,138 +356,130 @@
         </div>
       </div>
 
-      <div class="nf-carousel-shell">
-        <div class="nf-carousel-track" id="nf-carousel-track" role="region" aria-roledescription="carrusel" aria-label="Capturas reales de NoctuaFlow" tabindex="0">
-          <!-- 01 · Panel del Dueño (Wide Desktop) -->
-          <article class="nf-slide nf-slide--wide">
-            <button class="nf-slide-media" type="button" data-nf-open="0" aria-label="Ampliar pantalla Panel del Dueño de NoctuaFlow">
-              <div class="nf-frame nf-frame--desktop">
-                <img src="assets/img/projects/noctuaflow-dashboard.webp" alt="Captura real del Panel del Dueño en NoctuaFlow con ventas netas, utilidad bruta y top productos" width="1440" height="900" loading="lazy" draggable="false">
-              </div>
-              <span class="nf-expand-pill" aria-hidden="true">Ampliar ↗</span>
-            </button>
-            <div class="nf-slide-caption">
-              <span class="nf-slide-index"><strong>01</strong> · Panel del Dueño</span>
-              <h3>Control financiero en vivo</h3>
-              <p>Ventas netas, utilidad bruta, costo COGS y curva horaria del turno en una sola vista.</p>
-            </div>
-          </article>
+      <div class="nf-ticker" id="nf-ticker">
+        <button class="nf-edge nf-edge--left" id="nf-edge-left" type="button" aria-label="Desplazar galería a la izquierda">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
 
-          <!-- 02 · App Mesero (Tall Mobile) -->
-          <article class="nf-slide nf-slide--mobile">
-            <button class="nf-slide-media" type="button" data-nf-open="1" aria-label="Ampliar pantalla App Mesero de NoctuaFlow">
-              <div class="nf-frame nf-frame--mobile">
-                <div class="nf-frame-inner">
-                  <img src="assets/img/projects/noctuaflow-mob-tables.webp" alt="Captura móvil real de Salón y Barra en NoctuaFlow desde el celular del mesero" width="780" height="1688" loading="lazy" draggable="false">
+        <div class="nf-ticker-viewport" id="nf-ticker-viewport" role="region" aria-roledescription="carrusel" aria-label="Capturas reales de NoctuaFlow" tabindex="0">
+          <div class="nf-ticker-track" id="nf-ticker-track">
+            <div class="nf-ticker-set" id="nf-ticker-set">
+              <!-- 01 · Panel del Dueño (Wide Desktop) -->
+              <article class="nf-slide nf-slide--wide">
+                <button class="nf-slide-media" type="button" data-nf-open="0" aria-label="Ampliar pantalla Panel del Dueño de NoctuaFlow">
+                  <div class="nf-frame nf-frame--desktop">
+                    <img src="assets/img/projects/noctuaflow-dashboard.webp" alt="Captura real del Panel del Dueño en NoctuaFlow con ventas netas, utilidad bruta y top productos" width="1440" height="900" loading="lazy" draggable="false">
+                  </div>
+                </button>
+                <div class="nf-hover-caption">
+                  <span class="nf-slide-index"><strong>01</strong> · Panel del Dueño</span>
+                  <h3>Control financiero en vivo</h3>
+                  <p>Ventas netas, utilidad bruta, COGS y curva horaria del turno.</p>
                 </div>
-              </div>
-              <span class="nf-expand-pill" aria-hidden="true">Ampliar ↗</span>
-            </button>
-            <div class="nf-slide-caption">
-              <span class="nf-slide-index"><strong>02</strong> · App Mesero</span>
-              <h3>Salón desde el celular</h3>
-              <p>Zonas, mesas libres u ocupadas y cuentas abiertas sin depender de un computador fijo.</p>
-            </div>
-          </article>
+              </article>
 
-          <!-- 03 · Salón y Barra (Medium Desktop) -->
-          <article class="nf-slide nf-slide--medium">
-            <button class="nf-slide-media" type="button" data-nf-open="2" aria-label="Ampliar pantalla Salón y Barra de NoctuaFlow">
-              <div class="nf-frame nf-frame--desktop">
-                <img src="assets/img/projects/noctuaflow-mesas.webp" alt="Captura real del módulo de Salón y Barra en NoctuaFlow con mesas por zona y cuentas abiertas" width="1440" height="900" loading="lazy" draggable="false">
-              </div>
-              <span class="nf-expand-pill" aria-hidden="true">Ampliar ↗</span>
-            </button>
-            <div class="nf-slide-caption">
-              <span class="nf-slide-index"><strong>03</strong> · Salón y Barra</span>
-              <h3>Mesas, zonas y plano 2D</h3>
-              <p>Gestión de Salón Principal, Barra y VIP con unión de cuentas y botón de Barra Rápida.</p>
-            </div>
-          </article>
-
-          <!-- 04 · Taquilla Express (Wide Desktop) -->
-          <article class="nf-slide nf-slide--wide">
-            <button class="nf-slide-media" type="button" data-nf-open="3" aria-label="Ampliar pantalla Taquilla Express de NoctuaFlow">
-              <div class="nf-frame nf-frame--desktop">
-                <img src="assets/img/projects/noctuaflow-taquilla.webp" alt="Captura real de Taquilla Express y Cover Consumible QR en NoctuaFlow" width="1440" height="900" loading="lazy" draggable="false">
-              </div>
-              <span class="nf-expand-pill" aria-hidden="true">Ampliar ↗</span>
-            </button>
-            <div class="nf-slide-caption">
-              <span class="nf-slide-index"><strong>04</strong> · Taquilla Express</span>
-              <h3>Cover consumible con QR</h3>
-              <p>Emisión de pases únicos con PDF instantáneo, control de aforo y promotores RRPP.</p>
-            </div>
-          </article>
-
-          <!-- 05 · Barra Rápida (Tall Mobile) -->
-          <article class="nf-slide nf-slide--mobile">
-            <button class="nf-slide-media" type="button" data-nf-open="4" aria-label="Ampliar pantalla Barra Rápida móvil de NoctuaFlow">
-              <div class="nf-frame nf-frame--mobile">
-                <div class="nf-frame-inner">
-                  <img src="assets/img/projects/noctuaflow-mob-order.webp" alt="Captura móvil real de Barra Rápida y toma de comandas en NoctuaFlow" width="780" height="1688" loading="lazy" draggable="false">
+              <!-- 02 · App Mesero (Tall Mobile) -->
+              <article class="nf-slide nf-slide--mobile">
+                <button class="nf-slide-media" type="button" data-nf-open="1" aria-label="Ampliar pantalla App Mesero de NoctuaFlow">
+                  <div class="nf-frame nf-frame--mobile">
+                    <div class="nf-frame-inner">
+                      <img src="assets/img/projects/noctuaflow-mob-tables.webp" alt="Captura móvil real de Salón y Barra en NoctuaFlow desde el celular del mesero" width="780" height="1688" loading="lazy" draggable="false">
+                    </div>
+                  </div>
+                </button>
+                <div class="nf-hover-caption">
+                  <span class="nf-slide-index"><strong>02</strong> · App Mesero</span>
+                  <h3>Salón desde el celular</h3>
+                  <p>Zonas, mesas ocupadas y cuentas abiertas en la mano.</p>
                 </div>
-              </div>
-              <span class="nf-expand-pill" aria-hidden="true">Ampliar ↗</span>
-            </button>
-            <div class="nf-slide-caption">
-              <span class="nf-slide-index"><strong>05</strong> · Barra Rápida</span>
-              <h3>Comandas al instante</h3>
-              <p>Toma de pedidos táctil por categoría con stock visible, pre-cuenta y cobro directo.</p>
-            </div>
-          </article>
+              </article>
 
-          <!-- 06 · Reportes y Rentabilidad (Medium Desktop) -->
-          <article class="nf-slide nf-slide--medium">
-            <button class="nf-slide-media" type="button" data-nf-open="5" aria-label="Ampliar pantalla Reportes y Rentabilidad de NoctuaFlow">
-              <div class="nf-frame nf-frame--desktop">
-                <img src="assets/img/projects/noctuaflow-reportes.webp" alt="Captura real del módulo de Reportes y Rentabilidad en NoctuaFlow con margen bruto y recaudo por método" width="1440" height="900" loading="lazy" draggable="false">
-              </div>
-              <span class="nf-expand-pill" aria-hidden="true">Ampliar ↗</span>
-            </button>
-            <div class="nf-slide-caption">
-              <span class="nf-slide-index"><strong>06</strong> · Reportes</span>
-              <h3>Rentabilidad y recaudo real</h3>
-              <p>Margen bruto porcentual, cierre por Efectivo, Nequi o datáfono y ventas por categoría.</p>
-            </div>
-          </article>
+              <!-- 03 · Salón y Barra (Compact Desktop) -->
+              <article class="nf-slide nf-slide--compact">
+                <button class="nf-slide-media" type="button" data-nf-open="2" aria-label="Ampliar pantalla Salón y Barra de NoctuaFlow">
+                  <div class="nf-frame nf-frame--desktop">
+                    <img src="assets/img/projects/noctuaflow-mesas.webp" alt="Captura real del módulo de Salón y Barra en NoctuaFlow con mesas por zona y cuentas abiertas" width="1440" height="900" loading="lazy" draggable="false">
+                  </div>
+                </button>
+                <div class="nf-hover-caption">
+                  <span class="nf-slide-index"><strong>03</strong> · Salón y Barra</span>
+                  <h3>Mesas, zonas y plano 2D</h3>
+                  <p>Salón Principal, Barra y VIP con unión de cuentas y Barra Rápida.</p>
+                </div>
+              </article>
 
-          <!-- 07 · Multi-Sede (Wide Desktop) -->
-          <article class="nf-slide nf-slide--wide">
-            <button class="nf-slide-media" type="button" data-nf-open="6" aria-label="Ampliar pantalla Multi-Sede de NoctuaFlow">
-              <div class="nf-frame nf-frame--desktop">
-                <img src="assets/img/projects/noctuaflow-admin.webp" alt="Captura real de la consola Multi-Sede y Franquicias de NoctuaFlow" width="1440" height="900" loading="lazy" draggable="false">
-              </div>
-              <span class="nf-expand-pill" aria-hidden="true">Ampliar ↗</span>
-            </button>
-            <div class="nf-slide-caption">
-              <span class="nf-slide-index"><strong>07</strong> · Multi-Sede</span>
-              <h3>Consola de locales y franquicias</h3>
-              <p>Administración central de sedes, planes, módulos activos y credenciales en todo el país.</p>
+              <!-- 04 · Taquilla Express (Wide Desktop) -->
+              <article class="nf-slide nf-slide--wide">
+                <button class="nf-slide-media" type="button" data-nf-open="3" aria-label="Ampliar pantalla Taquilla Express de NoctuaFlow">
+                  <div class="nf-frame nf-frame--desktop">
+                    <img src="assets/img/projects/noctuaflow-taquilla.webp" alt="Captura real de Taquilla Express y Cover Consumible QR en NoctuaFlow" width="1440" height="900" loading="lazy" draggable="false">
+                  </div>
+                </button>
+                <div class="nf-hover-caption">
+                  <span class="nf-slide-index"><strong>04</strong> · Taquilla Express</span>
+                  <h3>Cover consumible con QR</h3>
+                  <p>Pases únicos con PDF instantáneo, aforo y promotores RRPP.</p>
+                </div>
+              </article>
+
+              <!-- 05 · Barra Rápida (Tall Mobile) -->
+              <article class="nf-slide nf-slide--mobile">
+                <button class="nf-slide-media" type="button" data-nf-open="4" aria-label="Ampliar pantalla Barra Rápida móvil de NoctuaFlow">
+                  <div class="nf-frame nf-frame--mobile">
+                    <div class="nf-frame-inner">
+                      <img src="assets/img/projects/noctuaflow-mob-order.webp" alt="Captura móvil real de Barra Rápida y toma de comandas en NoctuaFlow" width="780" height="1688" loading="lazy" draggable="false">
+                    </div>
+                  </div>
+                </button>
+                <div class="nf-hover-caption">
+                  <span class="nf-slide-index"><strong>05</strong> · Barra Rápida</span>
+                  <h3>Comandas al instante</h3>
+                  <p>Pedidos táctiles con stock visible, pre-cuenta y cobro directo.</p>
+                </div>
+              </article>
+
+              <!-- 06 · Reportes y Rentabilidad (Compact Desktop) -->
+              <article class="nf-slide nf-slide--compact">
+                <button class="nf-slide-media" type="button" data-nf-open="5" aria-label="Ampliar pantalla Reportes y Rentabilidad de NoctuaFlow">
+                  <div class="nf-frame nf-frame--desktop">
+                    <img src="assets/img/projects/noctuaflow-reportes.webp" alt="Captura real del módulo de Reportes y Rentabilidad en NoctuaFlow con margen bruto y recaudo por método" width="1440" height="900" loading="lazy" draggable="false">
+                  </div>
+                </button>
+                <div class="nf-hover-caption">
+                  <span class="nf-slide-index"><strong>06</strong> · Reportes</span>
+                  <h3>Rentabilidad y recaudo real</h3>
+                  <p>Margen bruto y cierre por Efectivo, Nequi o datáfono.</p>
+                </div>
+              </article>
+
+              <!-- 07 · Multi-Sede (Wide Desktop) -->
+              <article class="nf-slide nf-slide--wide">
+                <button class="nf-slide-media" type="button" data-nf-open="6" aria-label="Ampliar pantalla Multi-Sede de NoctuaFlow">
+                  <div class="nf-frame nf-frame--desktop">
+                    <img src="assets/img/projects/noctuaflow-admin.webp" alt="Captura real de la consola Multi-Sede y Franquicias de NoctuaFlow" width="1440" height="900" loading="lazy" draggable="false">
+                  </div>
+                </button>
+                <div class="nf-hover-caption">
+                  <span class="nf-slide-index"><strong>07</strong> · Multi-Sede</span>
+                  <h3>Locales y franquicias</h3>
+                  <p>Control central de sedes, planes, módulos y credenciales.</p>
+                </div>
+              </article>
             </div>
-          </article>
+          </div>
         </div>
+
+        <button class="nf-edge nf-edge--right" id="nf-edge-right" type="button" aria-label="Desplazar galería a la derecha">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
 
       <div class="container">
-        <div class="nf-controls">
-          <div class="nf-meta">
-            <span class="nf-counter" id="nf-counter" aria-live="polite">01 / 07</span>
-            <span class="nf-hint">Arrastra, desliza o haz clic para ampliar</span>
-          </div>
-          <div class="nf-progress" aria-hidden="true">
-            <div class="nf-progress-fill" id="nf-progress-fill"></div>
-          </div>
-          <div class="nf-arrows">
-            <button class="nf-arrow" type="button" id="nf-prev" aria-label="Captura anterior">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-            </button>
-            <button class="nf-arrow" type="button" id="nf-next" aria-label="Siguiente captura">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
-          </div>
+        <div class="nf-bar">
+          <span class="nf-bar-hint nf-bar-hint--desktop">Mueve el cursor a los lados para recorrer · Clic en una pantalla para ampliar</span>
+          <span class="nf-bar-hint nf-bar-hint--mobile">Desliza para recorrer · Toca una pantalla para ampliar</span>
+          <span class="nf-bar-note">7 pantallas reales · Demo completa bajo solicitud</span>
         </div>
-        <p class="nf-disclaimer">Capturas reales del sistema en entorno de prueba · Demo completa bajo solicitud</p>
       </div>
     </section>
 
