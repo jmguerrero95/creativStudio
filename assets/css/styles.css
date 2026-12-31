@@ -450,29 +450,41 @@ button { background: none; border: none; cursor: pointer; }
 }
 
 /* ==========================================================================
-   60-SECOND STUDIO MOTION-DESIGN SHOWREEL (Zero Chrome, Pure Visual)
+   60-SECOND STUDIO MOTION-DESIGN SHOWREEL (Zero Chrome, Scroll Expansion)
    ========================================================================== */
+.showreel-outer {
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  margin-top: clamp(0.75rem, 2vw, 1.5rem);
+  overflow: clip;
+}
+
 .showreel-stage {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--obsidian);
-  margin-top: clamp(0.75rem, 2vw, 1.5rem);
-  scroll-margin-top: 96px;
+  scroll-margin-top: 84px;
   pointer-events: none;
   user-select: none;
   contain: layout paint;
-  border-radius: 4px;
+  border-radius: 0;
+  transform-origin: center top;
+  will-change: transform, border-radius;
 }
 
 @media (max-width: 768px) {
-  .showreel-stage {
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
-    aspect-ratio: 1 / 1;
+  .showreel-outer {
     margin-top: 0;
-    border-radius: 0;
+  }
+  .showreel-stage {
+    width: 100%;
+    margin-left: 0;
+    aspect-ratio: 1 / 1;
+    border-radius: 0 !important;
+    transform: none !important;
   }
 }
 
@@ -1065,6 +1077,10 @@ button { background: none; border: none; cursor: pointer; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .showreel-stage {
+    transform: none !important;
+    border-radius: 0 !important;
+  }
   .showreel-stage .sr-scene { display: none; }
   .showreel-stage .sr-s3 {
     display: flex;

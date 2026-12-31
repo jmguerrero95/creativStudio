@@ -770,6 +770,38 @@
       });
     }
 
+    // Scroll-driven Clay-style expansion (contained → full-bleed edge-to-edge)
+    const showreelOuter = document.getElementById('hero-showreel-outer');
+    let srExpandRaf = null;
+
+    function applyShowreelExpand() {
+      srExpandRaf = null;
+      if (!showreelOuter || window.innerWidth <= 768 || prefersReducedMotion) {
+        showreelEl.style.transform = '';
+        showreelEl.style.borderRadius = '';
+        return;
+      }
+      const rect = showreelOuter.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const startY = vh * 0.96;
+      const endY = 88;
+      const raw = clamp01((startY - rect.top) / Math.max(1, startY - endY));
+      const k = 1 - Math.pow(1 - raw, 3);
+      const scale = 0.86 + k * 0.14;
+      const radius = (1 - k) * 20;
+      const ty = (1 - k) * 16;
+      showreelEl.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+      showreelEl.style.borderRadius = `${radius.toFixed(1)}px`;
+    }
+
+    function scheduleShowreelExpand() {
+      if (!srExpandRaf) srExpandRaf = requestAnimationFrame(applyShowreelExpand);
+    }
+
+    window.addEventListener('scroll', scheduleShowreelExpand, { passive: true });
+    window.addEventListener('resize', scheduleShowreelExpand, { passive: true });
+    applyShowreelExpand();
+
     // Deterministic scrubber hook for automated visual QA
     window.__setShowreelTime = (sec) => {
       srDebugPaused = true;
